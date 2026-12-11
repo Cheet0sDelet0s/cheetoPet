@@ -13,7 +13,7 @@ ui::Menu mainMenu(
     20,     // x
     30,     // y
     200,    // width
-    240,    // height
+    280,    // height
     32,     // item height
     5       // spacing
 );
@@ -22,7 +22,7 @@ ui::Menu settingsMenu(
     20,     // x
     30,     // y
     200,    // width
-    240,    // height
+    280,    // height
     32,     // item height
     5       // spacing
 );

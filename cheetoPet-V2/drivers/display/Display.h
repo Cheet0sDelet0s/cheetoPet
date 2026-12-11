@@ -39,7 +39,7 @@ class Display
 {
 public:
     static constexpr int NativeWidth  = 240;
-    static constexpr int NativeHeight = 280;
+    static constexpr int NativeHeight = 320;
 
     virtual ~Display() = default;
 
