@@ -16703,30 +16703,6 @@
 			)
 		)
 	)
-	(global_label "BAT+"
-		(shape input)
-		(at 213.36 255.27 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "ae740ed2-c21a-44ae-a872-9794b5bba818")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 221.2438 255.27 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
 	(global_label "A"
 		(shape input)
 		(at 63.5 220.98 90)
@@ -37362,6 +37338,83 @@
 			(project "cheetoPet"
 				(path "/2746c69b-027c-4aec-b1d7-a024d4e17723"
 					(reference "#PWR046")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 213.36 255.27 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ff9c83ba-c009-4b06-b4dd-9c2d92c42704")
+		(property "Reference" "#PWR058"
+			(at 213.36 259.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 213.36 251.968 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 213.36 255.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 213.36 255.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 213.36 255.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6c4b47a2-bd08-45eb-9ab2-84d6e31e892d")
+		)
+		(instances
+			(project "cheetoPet"
+				(path "/2746c69b-027c-4aec-b1d7-a024d4e17723"
+					(reference "#PWR058")
 					(unit 1)
 				)
 			)
