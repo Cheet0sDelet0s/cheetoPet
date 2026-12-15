@@ -89,7 +89,6 @@
 		)
 		(capping no)
 		(filling no)
-		(zone_defaults)
 		(pcbplotparams
 			(layerselection 0x00000000_00000000_55555555_5755f5ff)
 			(plot_on_all_layers_selection 0x00000000_00000000_00000000_00000000)
@@ -1144,13 +1143,13 @@
 		(embedded_fonts no)
 		(model "${KICAD10_3RD_PARTY}/EasyEDA.3dshapes/HDR-SMD_5P-P2.54-H-F.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz -13.2 -10.3 -11)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 0)
+				(xyz -0 -0 -0)
 			)
 		)
 	)
@@ -10906,7 +10905,7 @@
 			(uuid "8ccda270-2693-462f-8cdd-3dece86a4901")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/RF_Module.3dshapes/ESP32-S2-MINI-1U.step"
+		(model "${CUSTOM_3D}/ESP32-S3-MINI-1U.STEP"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -10914,7 +10913,7 @@
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 0)
+				(xyz -90 -0 -0)
 			)
 		)
 	)
@@ -11233,13 +11232,13 @@
 		(embedded_fonts no)
 		(model "${KICAD10_3RD_PARTY}/EasyEDA.3dshapes/SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-1.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.8)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 0)
+				(xyz -0 -0 -0)
 			)
 		)
 	)
@@ -15475,15 +15474,15 @@
 			(uuid "0a995101-5478-4675-a21c-8d95100a1c62")
 		)
 		(embedded_fonts no)
-		(model "${KICAD_3RD_PARTY}/EasyEDA.3dshapes/CONN-SMD_ZH1.5-2P-WT.wrl"
+		(model "${KICAD10_3RD_PARTY}/EasyEDA.3dshapes/CONN-SMD_ZH1.5-2P-WT.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 -1.75 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 0)
+				(xyz -0 -0 -0)
 			)
 		)
 	)
@@ -24265,13 +24264,13 @@
 		(embedded_fonts no)
 		(model "${KICAD10_3RD_PARTY}/EasyEDA.3dshapes/SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-1.step"
 			(offset
-				(xyz 0 0 0)
+				(xyz 0 0 0.8)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz 0 0 0)
+				(xyz -0 -0 -0)
 			)
 		)
 	)

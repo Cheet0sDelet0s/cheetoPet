@@ -11108,6 +11108,18 @@
 		)
 		(uuid "7494329e-a2fc-4dd8-a79a-0835cb89d2a5")
 	)
+	(text "display datasheet:\nhttps://www.buydisplay.com/download/manual/ER-TFT028A3-4_Datasheet.pdf"
+		(exclude_from_sim no)
+		(at 196.596 206.248 0)
+		(effects
+			(font
+				(face "Berlin Sans FB")
+				(size 1.016 1.016)
+				(color 255 0 9 1)
+			)
+		)
+		(uuid "774b432c-ac5e-407c-ab23-47f6be92aa65")
+	)
 	(text "mpu"
 		(exclude_from_sim no)
 		(at 184.658 251.46 0)

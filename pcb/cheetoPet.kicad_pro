@@ -1000,7 +1000,7 @@
       "netlist": "",
       "plot": "gerbers/",
       "specctra_dsn": "",
-      "step": "",
+      "step": "model.step",
       "vrml": ""
     },
     "page_layout_descr_file": ""
