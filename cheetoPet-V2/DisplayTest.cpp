@@ -80,6 +80,32 @@ int main()
     if (!audio.begin())
         return 1;
 
+    auto internalStorage =
+        platform::createInternalStorage();
+
+    auto cartridgeStorage =
+        platform::createCartridgeStorage();
+
+    if (!internalStorage.begin()) {
+        std::cout << "FUCK"; 
+        return 1;
+    }
+    
+    if (!cartridgeStorage.begin())
+        return 1;
+
+    uint8_t data[] = { 0x12, 0x34, 0x56 };
+
+    cartridgeStorage.write(0, data, sizeof(data));
+
+    uint8_t readBuffer[3];
+
+    cartridgeStorage.read(0, readBuffer, sizeof(readBuffer));
+
+    for (int i = 0; i < 3; i++) {
+        std::cout << static_cast<int>(readBuffer[i]) << " ";
+    }
+
     audio.setVolume(0.5f);
     audio.tone(440,200);
     
@@ -136,19 +162,19 @@ int main()
 
         ui.draw();
 
-        printf(
-            "gyro: %.2f %.2f %.2f\n",
-            gyro.x,
-            gyro.y,
-            gyro.z
-        );
+        // printf(
+        //     "gyro: %.2f %.2f %.2f\n",
+        //     gyro.x,
+        //     gyro.y,
+        //     gyro.z
+        // );
 
-        printf(
-            "accel: %.2f %.2f %.2f\n",
-            accel.x,
-            accel.y,
-            accel.z
-        );
+        // printf(
+        //     "accel: %.2f %.2f %.2f\n",
+        //     accel.x,
+        //     accel.y,
+        //     accel.z
+        // );
 
         static int etchX = 0;
         static int etchY = 0;

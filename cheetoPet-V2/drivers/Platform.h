@@ -8,6 +8,7 @@
     #include "battery/pc/PCBattery.h"
     #include "imu/pc/IMUHost.h"
     #include "audio/pc/AudioSDL2.h"
+    #include "storage/pc/StorageFile.h"
 
     namespace platform {
         using Display = display::DisplaySDL2;
@@ -16,6 +17,17 @@
         using Battery = battery::PCBattery;
         using IMU = imu::IMUHost;
         using Audio = audio::AudioSDL2;
+        using Storage = storage::StorageFile;
+
+        inline Storage createInternalStorage()
+        {
+            return Storage("saves/internal.eeprom");
+        }
+
+        inline Storage createCartridgeStorage()
+        {
+            return Storage("saves/cartridge.eeprom");
+        }
     }
 
 #elif defined(PLATFORM_ESP32)
