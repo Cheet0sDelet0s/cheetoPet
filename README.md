@@ -1,6 +1,7 @@
 <h2 align="center"><u>cheetoPet</u></h2>
 
-![**an esp32 s3 based virtual pet**](/photos/main.jpg)
+![**an esp32 s3 based virtual pet**](/photos/pcb.png)
+![**(prototype version)**](/photos/main.png)
 <h4 align="center"> an esp32 s3 based virtual pet </h4>
 
 <p align="center">
