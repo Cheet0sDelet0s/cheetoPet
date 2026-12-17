@@ -25,6 +25,8 @@ public:
         const uint8_t* buffer,
         size_t length
     ) = 0;
+
+    virtual bool getCartPresence() = 0;
 };
 
 }

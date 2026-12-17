@@ -9,6 +9,7 @@
     #include "imu/pc/IMUHost.h"
     #include "audio/pc/AudioSDL2.h"
     #include "storage/pc/StorageFile.h"
+    #include "debug/pc/DebugPC.h"
 
     namespace platform {
         using Display = display::DisplaySDL2;
@@ -18,6 +19,7 @@
         using IMU = imu::IMUHost;
         using Audio = audio::AudioSDL2;
         using Storage = storage::StorageFile;
+        using Debug = debug::PCDebug;
 
         inline Storage createInternalStorage()
         {

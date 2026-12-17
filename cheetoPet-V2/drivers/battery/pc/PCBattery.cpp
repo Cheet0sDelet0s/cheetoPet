@@ -16,8 +16,8 @@ void PCBattery::read()
 
     if (PCBattery::voltage > 4.20) PCBattery::voltage = 3.40;
 
-    PCBattery::percentage = getBatteryPercentage(PCBattery::voltage);
-}
+    PCBattery::percentage = getBatteryPercentage(PCBattery::voltage); // this will not happen on esp32 side driver.
+}                                                                     // the fuel gauge chip will handle this for us wheyy
 
 bool PCBattery::getChargingState()
 {
@@ -32,6 +32,11 @@ float PCBattery::getVoltage()
 float PCBattery::getPercentage()
 {
     return PCBattery::percentage;
+}
+
+int PCBattery::getMinutesTillEmpty()
+{
+    return 120; // return some bullshit value so program doesnt bitch
 }
 
 } // namespace battery

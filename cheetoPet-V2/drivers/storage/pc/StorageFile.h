@@ -36,6 +36,8 @@ public:
         size_t length
     ) override;
 
+    bool getCartPresence() override;
+
 private:
     std::string filename;
     size_t storageCapacity;
@@ -43,6 +45,8 @@ private:
     std::fstream file;
 
     bool initialised = false;
+
+    bool cartridgePresent = true;
 
     bool isValidRange(
         size_t address,

@@ -229,4 +229,9 @@ bool StorageFile::write(
     return file.good();
 }
 
+bool StorageFile::getCartPresence()
+{
+    return true; // at some point, will probably make a keybind that toggles this between true and false
+}                // for now i dont care enough
+
 } // namespace storage

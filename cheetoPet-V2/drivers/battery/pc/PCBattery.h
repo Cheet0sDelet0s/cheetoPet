@@ -14,5 +14,7 @@ public:
 
     float getVoltage() override;
     float getPercentage() override;
+
+    int getMinutesTillEmpty() override;
 };
 } // namespace battery
