@@ -17,15 +17,58 @@ constexpr Color rgb565(uint8_t r, uint8_t g, uint8_t b)
     );
 }
 
+// regular boring stupid normal colours
 constexpr Color BLACK   = rgb565(0,   0,   0);
 constexpr Color WHITE   = rgb565(255, 255, 255);
-constexpr Color RED     = rgb565(255, 0,   0);
-constexpr Color GREEN   = rgb565(0,   255, 0);
-constexpr Color BLUE    = rgb565(0,   0,   255);
-constexpr Color YELLOW  = rgb565(255, 255, 0);
-constexpr Color CYAN    = rgb565(0,   255, 255);
-constexpr Color MAGENTA = rgb565(255, 0,   255);
-constexpr Color GRAY    = rgb565(128, 128, 128);
+// constexpr Color RED     = rgb565(255, 0,   0);
+// constexpr Color GREEN   = rgb565(0,   255, 0);
+// constexpr Color BLUE    = rgb565(0,   0,   255);
+// constexpr Color YELLOW  = rgb565(255, 255, 0);
+// constexpr Color CYAN    = rgb565(0,   255, 255);
+// constexpr Color MAGENTA = rgb565(255, 0,   255);
+// constexpr Color GRAY    = rgb565(128, 128, 128);
+
+// DB32 colour palette colours
+constexpr Color DB1 = rgb565(0, 0, 0);
+constexpr Color DB2 = rgb565(34, 32, 52);
+constexpr Color DB3 = rgb565(69, 40, 60);
+constexpr Color DB4 = rgb565(102, 57, 49);
+constexpr Color DB5 = rgb565(143, 86, 59);
+constexpr Color DB6 = rgb565(223, 113, 38);
+constexpr Color DB7 = rgb565(217, 160, 102);
+constexpr Color DB8 = rgb565(238, 195, 154);
+constexpr Color DB9 = rgb565(251, 242, 54);
+constexpr Color DB10 = rgb565(153, 229, 80);
+constexpr Color DB11 = rgb565(106, 190, 48);
+constexpr Color DB12 = rgb565(55, 148, 110);
+constexpr Color DB13 = rgb565(75, 105, 47);
+constexpr Color DB14 = rgb565(82, 75, 36);
+constexpr Color DB15 = rgb565(50, 60, 57);
+constexpr Color DB16 = rgb565(63, 63, 116);
+constexpr Color DB17 = rgb565(48, 96, 130);
+constexpr Color DB18 = rgb565(91, 110, 225);
+constexpr Color DB19 = rgb565(99, 155, 255);
+constexpr Color DB20 = rgb565(95, 205, 228);
+constexpr Color DB21 = rgb565(203, 219, 252);
+constexpr Color DB22 = rgb565(255, 255, 255);
+constexpr Color DB23 = rgb565(155, 173, 183);
+constexpr Color DB24 = rgb565(132, 126, 135);
+constexpr Color DB25 = rgb565(105, 106, 106);
+constexpr Color DB25 = rgb565(105, 106, 106);
+constexpr Color DB26 = rgb565(89, 86, 82);
+constexpr Color DB27 = rgb565(118, 66, 138);
+constexpr Color DB28 = rgb565(172, 50, 50);
+constexpr Color DB29 = rgb565(217, 87, 99);
+constexpr Color DB30 = rgb565(215, 123, 186);
+constexpr Color DB31 = rgb565(143, 151, 74);
+constexpr Color DB32 = rgb565(138, 111, 48);
+
+constexpr Color palette[32] = {
+    DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8,
+    DB9, DB10, DB11, DB12, DB13, DB14, DB15, DB16,
+    DB17, DB18, DB19, DB20, DB21, DB22, DB23, DB24,
+    DB25, DB26, DB27, DB28, DB29, DB30, DB31, DB32,
+};
 
 enum class Rotation : uint8_t
 {
