@@ -5,10 +5,8 @@
 #include "drivers/display/fonts/Font5x7.h"
 
 #include <algorithm>
-#include <iostream>
 
-namespace main
-{
+using namespace display;
 
 int main() {
     platform::Debug debug;
@@ -22,29 +20,68 @@ int main() {
     platform::Audio audio;
     platform::Display display;
     platform::Input buttons;
+    platform::General g;
 
     ui::Ui ui(
         display,
         buttons
     );
 
-    if (!display.begin())
+    if (!display.begin()) {
+        debug.println("failed to initialise audio");
         return 1;
-    
-    if (!buttons.begin())
-        return 1;
+    }
 
-    if (!clock.begin())
-        return 1;
-    
-    if (!bat.begin())
-        return 1;
+    display.fillScreen(BLACK); 
 
-    if (!imu.begin())
-        return 1;
+    display.setFont(fonts::Font5x7);
+    display.setTextColor(WHITE);
+    display.setTextSize(1);
+
+    display.setCursor(10, 10);
+    display.println("booting...");
+    display.present();
+    display.setCursor(10, 40);
     
-    if (!audio.begin())
+    if (!buttons.begin()) {
+        debug.println("failed to initialise input");
         return 1;
+    }
+
+    display.print("1");
+    display.present();
+
+    if (!clock.begin()) {
+        debug.println("failed to initialise clock");
+        return 1;
+    }
+
+    display.print("2");
+    display.present();
+
+    if (!bat.begin()) {
+        debug.println("failed to initialise battery");
+        return 1;
+    }
+
+    display.print("3");
+    display.present();
+
+    if (!imu.begin()) {
+        debug.println("failed to initialise imu");
+        return 1;
+    }
+
+    display.print("4");
+    display.present();
+    
+    if (!audio.begin()) {
+        debug.println("failed to initialise audio");
+        return 1;
+    }
+
+    display.print("5");
+    display.present();
 
     auto internalStorage =
         platform::createInternalStorage();
@@ -53,12 +90,39 @@ int main() {
         platform::createCartridgeStorage();
 
     if (!internalStorage.begin()) {
-        std::cout << "FUCK"; 
+        debug.println("failed to initialise internal EEPROM");
         return 1;
     }
-    
-    if (!cartridgeStorage.begin())
-        return 1;
-}
 
+    display.print("6");
+    display.present();
+    
+    if (!cartridgeStorage.begin()) {
+        debug.println("failed to initialise cartridge EEPROM");
+        return 1;
+    }
+
+    display.print("7!");
+    display.present();
+    g.delay(100);
+
+    buttons.update();
+
+    while (!buttons.wasReleased(input::Button::A)) {
+        buttons.update();
+
+        display.fillScreen(WHITE);
+        display.setTextColor(BLACK);
+        display.setTextSize(2);
+        display.drawCenteredText("cheetoPet", 20);
+        display.setTextSize(1);
+        display.drawCenteredText("welcome!", 40);
+        display.drawPixel(0, 0, BLACK);
+        display.drawPixel(239, 0, BLACK);
+        display.present();
+
+        g.delay(50);
+    }
+    
+    return 0;
 }

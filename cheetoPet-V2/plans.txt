@@ -1,0 +1,24 @@
+1. player is separate from pet
+when a pet dies, it doesnt mean you lose all your money or house items.
+when you get a new pet, it moves into the house that the old pet lived in.
+the player data (money, house items/inventory etc) is stored on the internal EEPROM.
+the pet data (name, type, hunger etc) is stored on the cartridge EEPROM.
+the player should be able to choose what they look like, and will see themselves in game
+when going into shops and stuff that the pet isn't doing. 
+
+2. the pet is required to progress
+because the player is a separate entity to the pet, it can't be that the player can earn money or do
+much of anything without interacting with the pet. all activities that earn money must involve
+the pet somehow. otherwise the whole point of it being a tamagotchi is pointless
+
+3. pets themselves should have some kind of progression, not just the player
+as you own a pet longer and longer, there should be a way to eg, have it make more money. this not
+only reinforces the whole tamagotchi aspect, but also encourages people to share pet cartridges as
+it can help a new player progress faster.
+
+4. pets should be tied to their original owners!
+the pet cartridge should store eg the mac address (or at least name) of the original owner, so if you
+share a pet with someone they can't just wipe it immediately (or at least not instantly). however this
+does mean that cartridge is stuck with that pet. i guess you could just starve the pet to make
+a new one. slightly inconvenient but i think it works.
+

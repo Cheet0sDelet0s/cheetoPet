@@ -1015,6 +1015,20 @@ void Display::drawChar(char c)
         glyph->advanceX * textSize_;
 }
 
+void Display::drawCenteredText(
+    const char* text,
+    int y)
+{
+    if (!text)
+        return;
+
+    cursorX_ = (logicalWidth_ - textWidth(text)) / 2;
+    cursorY_ = y;
+    
+    while (*text)
+        drawChar(*text++);
+}
+
 void Display::print(
     const char* text)
 {

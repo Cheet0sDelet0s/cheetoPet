@@ -51,7 +51,7 @@ private:
 
     const char* title_;
 
-    int scale_;
+    int scale_ = 2;
 
     SDL_Window* window_;
 

@@ -10,6 +10,7 @@
     #include "audio/pc/AudioSDL2.h"
     #include "storage/pc/StorageFile.h"
     #include "debug/pc/DebugPC.h"
+    #include "general/pc/GeneralPC.h"
 
     namespace platform {
         using Display = display::DisplaySDL2;
@@ -20,6 +21,7 @@
         using Audio = audio::AudioSDL2;
         using Storage = storage::StorageFile;
         using Debug = debug::PCDebug;
+        using General = general::GeneralPC;
 
         inline Storage createInternalStorage()
         {

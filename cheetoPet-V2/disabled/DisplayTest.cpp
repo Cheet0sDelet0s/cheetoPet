@@ -162,6 +162,9 @@ int main()
 
         ui.draw();
 
+        display.drawCenteredText("test", 20);
+        display.present();
+
         // printf(
         //     "gyro: %.2f %.2f %.2f\n",
         //     gyro.x,

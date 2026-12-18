@@ -223,6 +223,8 @@ public:
 
     void drawChar(char c);
 
+    void drawCenteredText(const char* text, int y);
+
     void print(const char* text);
     void println(const char* text);
     void print(char c);
