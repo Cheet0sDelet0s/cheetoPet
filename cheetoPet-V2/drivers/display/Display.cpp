@@ -1,6 +1,7 @@
 #include "Display.h"
 #include "Font.h"
 #include "fonts/Font5x7.h"
+#include "../general/General.h"
 
 #include <algorithm>
 #include <cmath>
@@ -972,10 +973,8 @@ uint8_t Display::getPixel(const Bitmap& bitmap, uint32_t index) {
 
 void Display::setSoftBrightness(int brightness)
 {
-    if (brightness > 255) brightness = 255;
-    else if (brightness < 0) brightness = 0;
     
-    sBrightness_ = brightness;
+    sBrightness_ = general::constrain(brightness, -255, 255);
 }
 // ================================================================
 // Text

@@ -6,6 +6,8 @@
 
 #include "bitmaps/Welcome.h"
 #include "bitmaps/ContinueButton.h"
+#include "bitmaps/NewPetButton.h"
+#include "bitmaps/NewPlayerButton.h"
 
 #include <algorithm>
 
@@ -111,7 +113,7 @@ int main() {
 
     buttons.update();
 
-    while (!buttons.wasReleased(input::Button::A)) {
+    while (!(buttons.wasReleased(input::Button::A) || buttons.wasReleased(input::Button::B) || buttons.wasReleased(input::Button::X))) {
         buttons.update();
 
         display.fillScreen(BLACK);
@@ -121,15 +123,29 @@ int main() {
         g.delay(50);
     }
 
-    for (int bright = 256; bright > 0; bright -= 2) {
+    Bitmap button;
+    int by;
+
+    if (buttons.wasReleased(input::Button::A)) {
+        button = CONTINUE_BUTTON;
+        by = 120;
+    } else if (buttons.wasReleased(input::Button::B)) {
+        button = NEW_PET_BUTTON;
+        by = 164;
+    } else if (buttons.wasReleased(input::Button::X)) {
+        button = NEW_PLAYER_BUTTON;
+        by = 200;
+    }
+
+    for (int bright = 256; bright > -255; bright -= 4) {
         display.setSoftBrightness(bright);
-        display.drawBitmap(0, 120, CONTINUE_BUTTON);
+        display.drawBitmap(0, by, button);
         display.present();
         g.delay(2);
     }
-    display.setSoftBrightness(0);
+
+    display.setSoftBrightness(-255);
     display.present();
-    g.delay(1000);
     
     return 0;
 }
