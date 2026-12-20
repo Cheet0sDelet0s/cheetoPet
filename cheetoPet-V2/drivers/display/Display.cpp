@@ -16,6 +16,7 @@ Display::Display()
       textSize_(1),
       cursorX_(0),
       cursorY_(0),
+      sBrightness_(0),
       rotation_(Rotation::Rotation0),
       logicalWidth_(NativeWidth),
       logicalHeight_(NativeHeight),
@@ -872,6 +873,89 @@ void Display::drawMonoBitmap(
     }
 }
 
+
+void Display::drawBitmap(int x, int y, const Bitmap& bitmap)
+{
+    if (!bitmap.data || !bitmap.width || !bitmap.height)
+        return;
+
+    const uint8_t* src = bitmap.data;
+    const uint8_t* end = src + bitmap.dataSize;
+
+    uint32_t remaining =
+        uint32_t(bitmap.width) * bitmap.height;
+
+    int px = 0;
+    int py = 0;
+
+    auto draw = [&](uint8_t colour)
+    {
+        drawPixel(x + px, y + py, colour);
+
+        if (++px >= bitmap.width)
+        {
+            px = 0;
+            ++py;
+        }
+    };
+
+    while (remaining > 0 && src < end)
+    {
+        uint8_t control = *src++;
+        uint32_t count = (control & 0x7F) + 1;
+
+        if (count > remaining)
+            return;
+
+        if (control & 0x80)
+        {
+            // Repeated block
+            if (src >= end)
+                return;
+
+            uint8_t colour = *src++;
+
+            if (colour >= 32)
+                return;
+
+            for (uint32_t i = 0; i < count; ++i)
+                draw(colour);
+        }
+        else
+        {
+            // Literal block
+            uint32_t bytesNeeded = (count * 5 + 7) / 8;
+
+            if (uint32_t(end - src) < bytesNeeded)
+                return;
+
+            uint16_t bitBuffer = 0;
+            uint8_t bitsAvailable = 0;
+
+            for (uint32_t i = 0; i < count; ++i)
+            {
+                while (bitsAvailable < 5)
+                {
+                    bitBuffer |= uint16_t(*src++)
+                                 << bitsAvailable;
+                    bitsAvailable += 8;
+                }
+
+                uint8_t colour = bitBuffer & 0x1F;
+
+                bitBuffer >>= 5;
+                bitsAvailable -= 5;
+
+                draw(colour);
+            }
+
+            // Skip any unused padding bits in the final byte.
+        }
+
+        remaining -= count;
+    }
+}
+
 uint8_t Display::getPixel(const Bitmap& bitmap, uint32_t index) {
     uint32_t bit = index * 5;
     uint32_t byteIndex = bit >> 3;
@@ -886,6 +970,13 @@ uint8_t Display::getPixel(const Bitmap& bitmap, uint32_t index) {
     return (value >> shift) & 0x1F;
 }
 
+void Display::setSoftBrightness(int brightness)
+{
+    if (brightness > 255) brightness = 255;
+    else if (brightness < 0) brightness = 0;
+    
+    sBrightness_ = brightness;
+}
 // ================================================================
 // Text
 // ================================================================

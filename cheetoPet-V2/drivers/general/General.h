@@ -13,4 +13,6 @@ public:
     virtual void delay(int milliseconds) = 0;
 };
 
+int constrain(int value, int min, int max);
+
 }

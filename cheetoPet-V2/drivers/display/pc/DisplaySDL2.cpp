@@ -140,10 +140,33 @@ void DisplaySDL2::uploadFramebuffer()
         const uint8_t paletteIndex =
             framebuffer_[i];
 
-        tempBuffer[i] =
+        Color pixColor =
             paletteIndex < sizeof(palette) / sizeof(palette[0])
                 ? palette[paletteIndex]
                 : palette[0];
+
+        int red =
+            ((pixColor >> 11) & 0x1F) * 255 / 31;
+        int green =
+            ((pixColor >> 5) & 0x3F) * 255 / 63;
+        int blue =
+            (pixColor & 0x1F) * 255 / 31;
+
+        red += sBrightness_;
+        green += sBrightness_;
+        blue += sBrightness_;
+
+        red = red < 0 ? 0 : (red > 255 ? 255 : red);
+        green = green < 0 ? 0 : (green > 255 ? 255 : green);
+        blue = blue < 0 ? 0 : (blue > 255 ? 255 : blue);
+
+        pixColor = rgb565(
+            static_cast<uint8_t>(red),
+            static_cast<uint8_t>(green),
+            static_cast<uint8_t>(blue)
+        );
+        
+        tempBuffer[i] = pixColor;
     }
 
     SDL_UpdateTexture(

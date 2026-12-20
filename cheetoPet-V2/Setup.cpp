@@ -4,6 +4,9 @@
 
 #include "drivers/display/fonts/Font5x7.h"
 
+#include "bitmaps/Welcome.h"
+#include "bitmaps/ContinueButton.h"
+
 #include <algorithm>
 
 using namespace display;
@@ -31,7 +34,7 @@ int main() {
         debug.println("failed to initialise audio");
         return 1;
     }
-
+    display.setSoftBrightness(0);
     display.fillScreen(BLACK); 
 
     display.setFont(fonts::Font5x7);
@@ -112,17 +115,21 @@ int main() {
         buttons.update();
 
         display.fillScreen(BLACK);
-        display.setTextColor(RED);
-        display.setTextSize(2);
-        display.drawCenteredText("cheetoPet", 20);
-        display.setTextSize(1);
-        display.drawCenteredText("welcome!", 40);
-        display.drawPixel(0, 0, 1);
-        display.drawPixel(239, 0, 1);
+        display.drawBitmap(0, 0, WELCOME);
         display.present();
 
         g.delay(50);
     }
+
+    for (int bright = 256; bright > 0; bright -= 2) {
+        display.setSoftBrightness(bright);
+        display.drawBitmap(0, 120, CONTINUE_BUTTON);
+        display.present();
+        g.delay(2);
+    }
+    display.setSoftBrightness(0);
+    display.present();
+    g.delay(1000);
     
     return 0;
 }

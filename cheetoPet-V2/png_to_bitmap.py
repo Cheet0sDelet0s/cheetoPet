@@ -62,17 +62,14 @@ def nearest_colour(r, g, b):
     return best_index
 
 
-def pack_pixels(indices):
-    """Pack 5-bit indices consecutively into bytes."""
 
+def pack_5bit(indices):
+    """Pack a sequence of palette indices into 5-bit bytes."""
     output = bytearray()
     buffer = 0
     bits = 0
 
     for index in indices:
-        if not 0 <= index < 32:
-            raise ValueError(f"Invalid palette index: {index}")
-
         buffer |= index << bits
         bits += 5
 
@@ -81,11 +78,63 @@ def pack_pixels(indices):
             buffer >>= 8
             bits -= 8
 
-    # Flush remaining bits
     if bits:
         output.append(buffer & 0xFF)
 
     return output
+
+
+def encode_rle(indices):
+    """PackBits-style RLE with 5-bit packed literal blocks."""
+    output = bytearray()
+    i = 0
+    total = len(indices)
+
+    while i < total:
+        # Find the length of the current repeated run.
+        run = 1
+        while (
+            i + run < total
+            and indices[i + run] == indices[i]
+            and run < 128
+        ):
+            run += 1
+
+        # Runs of 3 or more are worth encoding as repeats.
+        if run >= 3:
+            output.append(0x80 | (run - 1))
+            output.append(indices[i])
+            i += run
+            continue
+
+        # Otherwise accumulate a literal block.
+        start = i
+        i += run
+
+        while i < total and i - start < 128:
+            run = 1
+
+            while (
+                i + run < total
+                and indices[i + run] == indices[i]
+                and run < 128
+            ):
+                run += 1
+
+            if run >= 3:
+                break
+
+            # Don't exceed the maximum literal block size.
+            remaining = 128 - (i - start)
+            i += min(run, remaining)
+
+        count = i - start
+
+        output.append(count - 1)
+        output.extend(pack_5bit(indices[start:i]))
+
+    return output
+
 
 
 def convert_image(path, transparent_index=0):
@@ -102,14 +151,14 @@ def convert_image(path, transparent_index=0):
 
         indices.append(index)
 
-    return width, height, pack_pixels(indices)
+    return width, height, encode_rle(indices)
 
 
 def make_header(name, width, height, data):
     lines = [
         "#pragma once",
         "#include <stdint.h>",
-        "#include <Bitmaps.h>",
+        "#include \"../drivers/display/Display.h\"",
         "",
         f"constexpr uint8_t {name}_DATA[] = {{"
     ]
@@ -126,7 +175,8 @@ def make_header(name, width, height, data):
         f"constexpr display::Bitmap {name} = {{",
         f"    {width},",
         f"    {height},",
-        f"    {name}_DATA",
+        f"    {name}_DATA,",
+        f"    {len(data)}",
         "};",
         ""
     ])

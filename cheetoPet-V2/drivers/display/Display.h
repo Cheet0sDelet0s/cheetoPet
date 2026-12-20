@@ -10,6 +10,7 @@ struct Bitmap {
     uint16_t width;
     uint16_t height;
     const uint8_t* data;
+    uint32_t dataSize;
 };
 
 using Color = uint16_t;
@@ -264,9 +265,19 @@ public:
         bool transparent = false
     );
 
+    void drawBitmap(
+        int x, 
+        int y, 
+        const Bitmap& bitmap
+    );
+
     uint8_t getPixel(
         const Bitmap& bitmap,
         uint32_t index
+    );
+
+    void setSoftBrightness(
+        int brightness
     );
 
     // ------------------------------------------------------------
@@ -406,6 +417,8 @@ protected:
 
     int cursorX_;
     int cursorY_;
+
+    int sBrightness_;
 
 private:
 
