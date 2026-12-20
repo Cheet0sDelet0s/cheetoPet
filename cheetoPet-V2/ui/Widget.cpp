@@ -5,13 +5,13 @@ namespace ui {
 namespace {
 
 const ui::Theme DefaultTheme = {
-    .background = display::Color(0x0000),
-    .primary = display::Color(0x39E7),
-    .focused = display::Color(0x05FF),
-    .text = display::Color(0xFFFF),
-    .disabled = display::Color(0x4208),
-    .border = display::Color(0x7BEF),
-    .focusedBorder = display::Color(0xFFFF),
+    .background = 0,
+    .primary = 19,
+    .focused = 19,
+    .text = 21,
+    .disabled = 1,
+    .border = 23,
+    .focusedBorder = 21,
     .cornerRadius = 6
 };
 

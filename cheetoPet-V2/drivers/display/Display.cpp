@@ -134,7 +134,7 @@ void Display::logicalToNative(
 void Display::drawPixel(
     int x,
     int y,
-    Color color)
+    uint8_t color)
 {
     if (!logicalInBounds(x, y))
         return;
@@ -159,7 +159,7 @@ void Display::drawPixel(
     );
 }
 
-Color Display::getPixel(
+uint8_t Display::getPixel(
     int x,
     int y) const
 {
@@ -182,9 +182,9 @@ Color Display::getPixel(
     );
 }
 
-void Display::fillScreen(Color color)
+void Display::fillScreen(uint8_t color)
 {
-    Color* fb = framebuffer();
+    uint8_t* fb = framebuffer();
 
     if (!fb)
         return;
@@ -204,7 +204,7 @@ void Display::drawFastHLine(
     int x,
     int y,
     int w,
-    Color color)
+    uint8_t color)
 {
     if (w < 0)
     {
@@ -223,7 +223,7 @@ void Display::drawFastVLine(
     int x,
     int y,
     int h,
-    Color color)
+    uint8_t color)
 {
     if (h < 0)
     {
@@ -243,7 +243,7 @@ void Display::drawLine(
     int y0,
     int x1,
     int y1,
-    Color color)
+    uint8_t color)
 {
     const int dx = std::abs(x1 - x0);
     const int sx = x0 < x1 ? 1 : -1;
@@ -285,7 +285,7 @@ void Display::drawRect(
     int y,
     int w,
     int h,
-    Color color)
+    uint8_t color)
 {
     if (w <= 0 || h <= 0)
         return;
@@ -324,7 +324,7 @@ void Display::fillRect(
     int y,
     int w,
     int h,
-    Color color)
+    uint8_t color)
 {
     if (w <= 0 || h <= 0)
         return;
@@ -348,7 +348,7 @@ void Display::drawCircle(
     int x0,
     int y0,
     int radius,
-    Color color)
+    uint8_t color)
 {
     if (radius < 0)
         return;
@@ -394,7 +394,7 @@ void Display::fillCircle(
     int x0,
     int y0,
     int radius,
-    Color color)
+    uint8_t color)
 {
     if (radius < 0)
         return;
@@ -446,7 +446,7 @@ void Display::drawRoundRect(
     int w,
     int h,
     int radius,
-    Color color)
+    uint8_t color)
 {
     if (w <= 0 || h <= 0)
         return;
@@ -550,7 +550,7 @@ void Display::fillRoundRect(
     int w,
     int h,
     int radius,
-    Color color)
+    uint8_t color)
 {
     if (w <= 0 || h <= 0)
         return;
@@ -631,7 +631,7 @@ void Display::drawTriangle(
     int x0, int y0,
     int x1, int y1,
     int x2, int y2,
-    Color color)
+    uint8_t color)
 {
     drawLine(
         x0, y0,
@@ -656,7 +656,7 @@ void Display::fillTriangle(
     int x0, int y0,
     int x1, int y1,
     int x2, int y2,
-    Color color)
+    uint8_t color)
 {
     if (y0 > y1)
     {
@@ -782,7 +782,7 @@ void Display::fillTriangle(
 void Display::drawBitmap(
     int x,
     int y,
-    const Color* pixels,
+    const uint8_t* pixels,
     int w,
     int h)
 {
@@ -801,7 +801,7 @@ void Display::pushImage(
     int y,
     int w,
     int h,
-    const Color* pixels,
+    const uint8_t* pixels,
     int stride)
 {
     if (!pixels || w <= 0 || h <= 0)
@@ -829,8 +829,8 @@ void Display::drawMonoBitmap(
     const uint8_t* bitmap,
     int w,
     int h,
-    Color fg,
-    Color bg,
+    uint8_t fg,
+    uint8_t bg,
     bool transparent)
 {
     if (!bitmap || w <= 0 || h <= 0)
@@ -872,19 +872,33 @@ void Display::drawMonoBitmap(
     }
 }
 
+uint8_t Display::getPixel(const Bitmap& bitmap, uint32_t index) {
+    uint32_t bit = index * 5;
+    uint32_t byteIndex = bit >> 3;
+    uint8_t shift = bit & 7;
+
+    uint16_t value = bitmap.data[byteIndex];
+
+    if (shift > 3) {
+        value |= uint16_t(bitmap.data[byteIndex + 1]) << 8;
+    }
+
+    return (value >> shift) & 0x1F;
+}
+
 // ================================================================
 // Text
 // ================================================================
 
-void Display::setTextColor(Color color)
+void Display::setTextColor(uint8_t color)
 {
     textColor_ = color;
     textBackgroundEnabled_ = false;
 }
 
 void Display::setTextColor(
-    Color fg,
-    Color bg)
+    uint8_t fg,
+    uint8_t bg)
 {
     textColor_ = fg;
     textBackground_ = bg;
@@ -919,7 +933,7 @@ void Display::drawChar(
     int x,
     int y,
     char c,
-    Color color)
+    uint8_t color)
 {
     if (!font_)
         return;

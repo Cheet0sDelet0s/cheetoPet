@@ -30,19 +30,19 @@ public:
 
     SDL_Renderer* renderer() const;
 
-    Color* framebuffer() override;
+    uint8_t* framebuffer() override;
 
-    const Color* framebuffer() const override;
+    const uint8_t* framebuffer() const override;
 
 protected:
 
     void writePixelNative(
         int x,
         int y,
-        Color color
+        uint8_t color
     ) override;
 
-    Color readPixelNative(
+    uint8_t readPixelNative(
         int x,
         int y
     ) const override;
@@ -59,7 +59,7 @@ private:
 
     SDL_Texture* texture_;
 
-    std::vector<Color> framebuffer_;
+    std::vector<uint8_t> framebuffer_;
 
     bool closeRequested_;
 

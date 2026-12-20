@@ -6,6 +6,12 @@
 
 namespace display {
 
+struct Bitmap {
+    uint16_t width;
+    uint16_t height;
+    const uint8_t* data;
+};
+
 using Color = uint16_t;
 
 constexpr Color rgb565(uint8_t r, uint8_t g, uint8_t b)
@@ -17,20 +23,9 @@ constexpr Color rgb565(uint8_t r, uint8_t g, uint8_t b)
     );
 }
 
-// regular boring stupid normal colours
-constexpr Color BLACK   = rgb565(0,   0,   0);
-constexpr Color WHITE   = rgb565(255, 255, 255);
-// constexpr Color RED     = rgb565(255, 0,   0);
-// constexpr Color GREEN   = rgb565(0,   255, 0);
-// constexpr Color BLUE    = rgb565(0,   0,   255);
-// constexpr Color YELLOW  = rgb565(255, 255, 0);
-// constexpr Color CYAN    = rgb565(0,   255, 255);
-// constexpr Color MAGENTA = rgb565(255, 0,   255);
-// constexpr Color GRAY    = rgb565(128, 128, 128);
-
-// DB32 colour palette colours
+// DB32 colour palette colours + names
 constexpr Color DB1 = rgb565(0, 0, 0);
-constexpr Color DB2 = rgb565(34, 32, 52);
+constexpr Color DB2 = rgb565(34, 32, 52);  
 constexpr Color DB3 = rgb565(69, 40, 60);
 constexpr Color DB4 = rgb565(102, 57, 49);
 constexpr Color DB5 = rgb565(143, 86, 59);
@@ -54,7 +49,6 @@ constexpr Color DB22 = rgb565(255, 255, 255);
 constexpr Color DB23 = rgb565(155, 173, 183);
 constexpr Color DB24 = rgb565(132, 126, 135);
 constexpr Color DB25 = rgb565(105, 106, 106);
-constexpr Color DB25 = rgb565(105, 106, 106);
 constexpr Color DB26 = rgb565(89, 86, 82);
 constexpr Color DB27 = rgb565(118, 66, 138);
 constexpr Color DB28 = rgb565(172, 50, 50);
@@ -62,6 +56,40 @@ constexpr Color DB29 = rgb565(217, 87, 99);
 constexpr Color DB30 = rgb565(215, 123, 186);
 constexpr Color DB31 = rgb565(143, 151, 74);
 constexpr Color DB32 = rgb565(138, 111, 48);
+
+// colour names
+constexpr uint8_t BLACK       = 0;
+constexpr uint8_t DARK_PURPLE = 1;
+constexpr uint8_t DARK_MAROON = 2;
+constexpr uint8_t DARK_BROWN  = 3;
+constexpr uint8_t BROWN       = 4;
+constexpr uint8_t ORANGE      = 5;
+constexpr uint8_t TAN         = 6;
+constexpr uint8_t PEACH       = 7;
+constexpr uint8_t YELLOW      = 8;
+constexpr uint8_t LIME        = 9;
+constexpr uint8_t GREEN       = 10;
+constexpr uint8_t TEAL        = 11;
+constexpr uint8_t OLIVE_GREEN = 12;
+constexpr uint8_t OLIVE       = 13;
+constexpr uint8_t CHARCOAL    = 14;
+constexpr uint8_t NAVY        = 15;
+constexpr uint8_t BLUE        = 16;
+constexpr uint8_t ROYAL_BLUE  = 17;
+constexpr uint8_t SKY_BLUE    = 18;
+constexpr uint8_t CYAN        = 19;
+constexpr uint8_t PALE_BLUE   = 20;
+constexpr uint8_t WHITE       = 21;
+constexpr uint8_t LIGHT_GREY  = 22;
+constexpr uint8_t GREY        = 23;
+constexpr uint8_t DARK_GREY   = 24;
+constexpr uint8_t BROWN_GREY  = 25;
+constexpr uint8_t PURPLE      = 26;
+constexpr uint8_t RED         = 27;
+constexpr uint8_t CORAL       = 28;
+constexpr uint8_t PINK        = 29;
+constexpr uint8_t YELLOW_OLIVE = 30;
+constexpr uint8_t MUSTARD     = 31;
 
 constexpr Color palette[32] = {
     DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8,
@@ -89,8 +117,8 @@ public:
     virtual bool begin() = 0;
     virtual void present() = 0;
 
-    virtual Color* framebuffer() = 0;
-    virtual const Color* framebuffer() const = 0;
+    virtual uint8_t* framebuffer() = 0;
+    virtual const uint8_t* framebuffer() const = 0;
 
     // ------------------------------------------------------------
     // Display configuration
@@ -110,28 +138,28 @@ public:
     void drawPixel(
         int x,
         int y,
-        Color color
+        uint8_t color
     );
 
-    Color getPixel(
+    uint8_t getPixel(
         int x,
         int y
     ) const;
 
-    void fillScreen(Color color);
+    void fillScreen(uint8_t color);
 
     void drawFastHLine(
         int x,
         int y,
         int w,
-        Color color
+        uint8_t color
     );
 
     void drawFastVLine(
         int x,
         int y,
         int h,
-        Color color
+        uint8_t color
     );
 
     void drawLine(
@@ -139,7 +167,7 @@ public:
         int y0,
         int x1,
         int y1,
-        Color color
+        uint8_t color
     );
 
     void drawRect(
@@ -147,7 +175,7 @@ public:
         int y,
         int w,
         int h,
-        Color color
+        uint8_t color
     );
 
     void fillRect(
@@ -155,7 +183,7 @@ public:
         int y,
         int w,
         int h,
-        Color color
+        uint8_t color
     );
 
     void drawRoundRect(
@@ -164,7 +192,7 @@ public:
         int w,
         int h,
         int radius,
-        Color color
+        uint8_t color
     );
 
     void fillRoundRect(
@@ -173,35 +201,35 @@ public:
         int w,
         int h,
         int radius,
-        Color color
+        uint8_t color
     );
 
     void drawCircle(
         int x,
         int y,
         int radius,
-        Color color
+        uint8_t color
     );
 
     void fillCircle(
         int x,
         int y,
         int radius,
-        Color color
+        uint8_t color
     );
 
     void drawTriangle(
         int x0, int y0,
         int x1, int y1,
         int x2, int y2,
-        Color color
+        uint8_t color
     );
 
     void fillTriangle(
         int x0, int y0,
         int x1, int y1,
         int x2, int y2,
-        Color color
+        uint8_t color
     );
 
     // ------------------------------------------------------------
@@ -211,7 +239,7 @@ public:
     void drawBitmap(
         int x,
         int y,
-        const Color* pixels,
+        const uint8_t* pixels,
         int w,
         int h
     );
@@ -221,7 +249,7 @@ public:
         int y,
         int w,
         int h,
-        const Color* pixels,
+        const uint8_t* pixels,
         int stride = 0
     );
 
@@ -231,20 +259,25 @@ public:
         const uint8_t* bitmap,
         int w,
         int h,
-        Color fg,
-        Color bg = BLACK,
+        uint8_t fg,
+        uint8_t bg = 0,
         bool transparent = false
+    );
+
+    uint8_t getPixel(
+        const Bitmap& bitmap,
+        uint32_t index
     );
 
     // ------------------------------------------------------------
     // Text
     // ------------------------------------------------------------
 
-    void setTextColor(Color color);
+    void setTextColor(uint8_t color);
 
     void setTextColor(
-        Color fg,
-        Color bg
+        uint8_t fg,
+        uint8_t bg
     );
 
     void setTextSize(uint8_t size);
@@ -261,7 +294,7 @@ public:
         int x,
         int y,
         char c,
-        Color color
+        uint8_t color
     );
 
     void drawChar(char c);
@@ -339,10 +372,10 @@ protected:
     virtual void writePixelNative(
         int x,
         int y,
-        Color color
+        uint8_t color
     ) = 0;
 
-    virtual Color readPixelNative(
+    virtual uint8_t readPixelNative(
         int x,
         int y
     ) const = 0;
@@ -364,8 +397,8 @@ protected:
         int& nativeY
     ) const;
 
-    Color textColor_;
-    Color textBackground_;
+    uint8_t textColor_;
+    uint8_t textBackground_;
 
     bool textBackgroundEnabled_;
 

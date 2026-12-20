@@ -202,8 +202,8 @@ int main()
         circleX = std::clamp(int(circleX + accel.z / 2), 0, 240);
         circleY = std::clamp(int(circleY + accel.x / 2), 0, 280);
         
-        display.drawPixel(etchX, etchY, RED);
-        display.fillCircle(circleX, circleY, 10, GREEN);
+        display.drawPixel(etchX, etchY, 5);
+        display.fillCircle(circleX, circleY, 10, 3);
 
         rtc::DateTime now;
 

@@ -5,11 +5,14 @@ namespace ui {
 namespace {
 
 const Theme DefaultTheme = {
-    display::Color(0x0000),
-    display::Color(0x7BEF),
-    display::Color(0x07E0),
-    display::Color(0xFFFF),
-    display::Color(0x4208)
+    0,
+    23,
+    10,
+    21,
+    1,
+    1,
+    23,
+    0
 };
 
 }

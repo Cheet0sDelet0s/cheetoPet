@@ -46,7 +46,7 @@ void Button::draw(
 {
     const Theme& t = theme();
 
-    display::Color background;
+    uint8_t background;
 
     if (!enabled_)
     {

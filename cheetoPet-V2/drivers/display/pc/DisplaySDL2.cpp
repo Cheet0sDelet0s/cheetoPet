@@ -129,10 +129,27 @@ void DisplaySDL2::uploadFramebuffer()
     if (!texture_)
         return;
 
+    std::vector<Color> tempBuffer(
+        NativeWidth * NativeHeight
+    );
+
+    for (size_t i = 0;
+         i < tempBuffer.size();
+         ++i)
+    {
+        const uint8_t paletteIndex =
+            framebuffer_[i];
+
+        tempBuffer[i] =
+            paletteIndex < sizeof(palette) / sizeof(palette[0])
+                ? palette[paletteIndex]
+                : palette[0];
+    }
+
     SDL_UpdateTexture(
         texture_,
         nullptr,
-        framebuffer_.data(),
+        tempBuffer.data(),
         NativeWidth * sizeof(Color)
     );
 }
@@ -159,7 +176,7 @@ void DisplaySDL2::present()
 void DisplaySDL2::writePixelNative(
     int x,
     int y,
-    Color color)
+    uint8_t color)
 {
     if (x < 0 ||
         x >= NativeWidth ||
@@ -174,7 +191,7 @@ void DisplaySDL2::writePixelNative(
     ] = color;
 }
 
-Color DisplaySDL2::readPixelNative(
+uint8_t DisplaySDL2::readPixelNative(
     int x,
     int y) const
 {
@@ -191,12 +208,12 @@ Color DisplaySDL2::readPixelNative(
     ];
 }
 
-Color* DisplaySDL2::framebuffer()
+uint8_t* DisplaySDL2::framebuffer()
 {
     return framebuffer_.data();
 }
 
-const Color* DisplaySDL2::framebuffer() const
+const uint8_t* DisplaySDL2::framebuffer() const
 {
     return framebuffer_.data();
 }

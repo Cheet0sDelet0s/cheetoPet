@@ -111,14 +111,14 @@ int main() {
     while (!buttons.wasReleased(input::Button::A)) {
         buttons.update();
 
-        display.fillScreen(WHITE);
-        display.setTextColor(BLACK);
+        display.fillScreen(BLACK);
+        display.setTextColor(RED);
         display.setTextSize(2);
         display.drawCenteredText("cheetoPet", 20);
         display.setTextSize(1);
         display.drawCenteredText("welcome!", 40);
-        display.drawPixel(0, 0, BLACK);
-        display.drawPixel(239, 0, BLACK);
+        display.drawPixel(0, 0, 1);
+        display.drawPixel(239, 0, 1);
         display.present();
 
         g.delay(50);
