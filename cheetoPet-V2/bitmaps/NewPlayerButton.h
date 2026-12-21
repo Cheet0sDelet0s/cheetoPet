@@ -276,5 +276,7 @@ constexpr display::Bitmap NEW_PLAYER_BUTTON = {
     240,
     43,
     NEW_PLAYER_BUTTON_DATA,
-    3201
+    3201,
+    false,
+    0
 };

@@ -1,151 +1,138 @@
-#include "drivers/Platform.h"
-#include "ui/Ui.h"
-#include "ui/Menu.h"
-
+// fonts
 #include "drivers/display/fonts/Font5x7.h"
 
+// bitmaps
 #include "bitmaps/Welcome.h"
 #include "bitmaps/ContinueButton.h"
 #include "bitmaps/NewPetButton.h"
 #include "bitmaps/NewPlayerButton.h"
+#include "bitmaps/GooseStill.h"
 
-#include <algorithm>
-
-using namespace display;
+// display audio rtc etc objects
+#include "PlatformInstances.h"
 
 int main() {
-    platform::Debug debug;
+    dev::debug.begin();
+    dev::debug.println("debug initialised!");
 
-    debug.begin();
-    debug.println("debug initialised!");
-
-    platform::RTC clock;
-    platform::Battery bat;
-    platform::IMU imu;
-    platform::Audio audio;
-    platform::Display display;
-    platform::Input buttons;
-    platform::General g;
-
-    ui::Ui ui(
-        display,
-        buttons
-    );
-
-    if (!display.begin()) {
-        debug.println("failed to initialise audio");
+    if (!dev::display.begin()) {
+        dev::debug.println("failed to initialise audio");
         return 1;
     }
-    display.setSoftBrightness(0);
-    display.fillScreen(BLACK); 
 
-    display.setFont(fonts::Font5x7);
-    display.setTextColor(WHITE);
-    display.setTextSize(1);
+    dev::display.setSoftBrightness(0);
+    dev::display.fillScreen(display::BLACK); 
 
-    display.setCursor(10, 10);
-    display.println("booting...");
-    display.present();
-    display.setCursor(10, 40);
+    dev::display.setFont(display::fonts::Font5x7);
+    dev::display.setTextColor(display::WHITE);
+    dev::display.setTextSize(1);
+
+    dev::display.setCursor(10, 10);
+    dev::display.println("booting...");
+    dev::display.present();
+    dev::display.setCursor(10, 40);
     
-    if (!buttons.begin()) {
-        debug.println("failed to initialise input");
+    if (!dev::buttons.begin()) {
+        dev::debug.println("failed to initialise input");
         return 1;
     }
 
-    display.print("1");
-    display.present();
+    dev::display.print("1");
+    dev::display.present();
 
-    if (!clock.begin()) {
-        debug.println("failed to initialise clock");
+    if (!dev::clock.begin()) {
+        dev::debug.println("failed to initialise clock");
         return 1;
     }
 
-    display.print("2");
-    display.present();
+    dev::display.print("2");
+    dev::display.present();
 
-    if (!bat.begin()) {
-        debug.println("failed to initialise battery");
+    if (!dev::bat.begin()) {
+        dev::debug.println("failed to initialise battery");
         return 1;
     }
 
-    display.print("3");
-    display.present();
+    dev::display.print("3");
+    dev::display.present();
 
-    if (!imu.begin()) {
-        debug.println("failed to initialise imu");
+    if (!dev::imu.begin()) {
+        dev::debug.println("failed to initialise imu");
         return 1;
     }
 
-    display.print("4");
-    display.present();
+    dev::display.print("4");
+    dev::display.present();
     
-    if (!audio.begin()) {
-        debug.println("failed to initialise audio");
+    if (!dev::audio.begin()) {
+        dev::debug.println("failed to initialise audio");
         return 1;
     }
 
-    display.print("5");
-    display.present();
+    dev::display.print("5");
+    dev::display.present();
 
-    auto internalStorage =
-        platform::createInternalStorage();
-
-    auto cartridgeStorage =
-        platform::createCartridgeStorage();
-
-    if (!internalStorage.begin()) {
-        debug.println("failed to initialise internal EEPROM");
-        return 1;
-    }
-
-    display.print("6");
-    display.present();
     
-    if (!cartridgeStorage.begin()) {
-        debug.println("failed to initialise cartridge EEPROM");
+
+    if (!dev::internalStorage.begin()) {
+        dev::debug.println("failed to initialise internal EEPROM");
         return 1;
     }
 
-    display.print("7!");
-    display.present();
-    g.delay(100);
-
-    buttons.update();
-
-    while (!(buttons.wasReleased(input::Button::A) || buttons.wasReleased(input::Button::B) || buttons.wasReleased(input::Button::X))) {
-        buttons.update();
-
-        display.fillScreen(BLACK);
-        display.drawBitmap(0, 0, WELCOME);
-        display.present();
-
-        g.delay(50);
+    dev::display.print("6");
+    dev::display.present();
+    
+    if (!dev::cartridgeStorage.begin()) {
+        dev::debug.println("failed to initialise cartridge EEPROM");
+        return 1;
     }
 
-    Bitmap button;
+    dev::display.print("7!");
+    dev::display.present();
+    dev::g.delay(100);
+
+    dev::buttons.update();
+
+    while (!(dev::buttons.wasReleased(input::Button::A) || dev::buttons.wasReleased(input::Button::B) || dev::buttons.wasReleased(input::Button::X))) {
+        dev::buttons.update();
+
+        dev::display.fillScreen(display::BLACK);
+        dev::display.drawBitmap(0, 0, WELCOME, 1);
+        dev::display.present();
+
+        dev::g.delay(50);
+    }
+
+    display::Bitmap button;
     int by;
 
-    if (buttons.wasReleased(input::Button::A)) {
+    if (dev::buttons.wasReleased(input::Button::A)) {
         button = CONTINUE_BUTTON;
         by = 120;
-    } else if (buttons.wasReleased(input::Button::B)) {
+    } else if (dev::buttons.wasReleased(input::Button::B)) {
         button = NEW_PET_BUTTON;
         by = 164;
-    } else if (buttons.wasReleased(input::Button::X)) {
+    } else if (dev::buttons.wasReleased(input::Button::X)) {
         button = NEW_PLAYER_BUTTON;
         by = 200;
     }
 
     for (int bright = 256; bright > -255; bright -= 4) {
-        display.setSoftBrightness(bright);
-        display.drawBitmap(0, by, button);
-        display.present();
-        g.delay(2);
+        dev::display.setSoftBrightness(bright);
+        dev::display.drawBitmap(0, by, button, 1);
+        dev::display.present();
+        dev::g.delay(2);
     }
 
-    display.setSoftBrightness(-255);
-    display.present();
+    dev::display.setSoftBrightness(-255);
+    dev::display.present();
+
+    dev::g.delay(1000);
+    dev::display.setSoftBrightness(0);
+    dev::display.fillScreen(display::YELLOW);
+    dev::display.drawBitmap(0, 0, GOOSE_STILL, 6);
+    dev::display.present();
+    dev::g.delay(4000);
     
     return 0;
 }

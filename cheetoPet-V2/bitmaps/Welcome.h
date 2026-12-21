@@ -444,5 +444,7 @@ constexpr display::Bitmap WELCOME = {
     240,
     320,
     WELCOME_DATA,
-    5218
+    5218,
+    false,
+    0
 };

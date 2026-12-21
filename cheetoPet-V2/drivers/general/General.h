@@ -4,6 +4,7 @@
 */
 
 #pragma once
+#include <cstdint>
 
 namespace general {
 
@@ -11,6 +12,7 @@ class General
 {
 public:
     virtual void delay(int milliseconds) = 0;
+    virtual unsigned long millis() = 0;
 };
 
 int constrain(int value, int min, int max);

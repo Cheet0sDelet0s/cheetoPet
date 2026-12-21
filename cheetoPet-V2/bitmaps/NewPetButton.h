@@ -231,5 +231,7 @@ constexpr display::Bitmap NEW_PET_BUTTON = {
     240,
     43,
     NEW_PET_BUTTON_DATA,
-    2654
+    2654,
+    false,
+    0
 };

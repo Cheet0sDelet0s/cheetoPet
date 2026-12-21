@@ -875,10 +875,13 @@ void Display::drawMonoBitmap(
 }
 
 
-void Display::drawBitmap(int x, int y, const Bitmap& bitmap)
+void Display::drawBitmap(int x, int y, const Bitmap& bitmap, int scale)
 {
     if (!bitmap.data || !bitmap.width || !bitmap.height)
         return;
+
+    if (scale < 1)
+        scale = 1;
 
     const uint8_t* src = bitmap.data;
     const uint8_t* end = src + bitmap.dataSize;
@@ -891,7 +894,16 @@ void Display::drawBitmap(int x, int y, const Bitmap& bitmap)
 
     auto draw = [&](uint8_t colour)
     {
-        drawPixel(x + px, y + py, colour);
+        if (!bitmap.transparency || colour != bitmap.transparentColor)
+        {
+            for (int sy = 0; sy < scale; ++sy)
+            {
+                for (int sx = 0; sx < scale; ++sx)
+                    drawPixel(x + px * scale + sx,
+                              y + py * scale + sy,
+                              colour);
+            }
+        }
 
         if (++px >= bitmap.width)
         {

@@ -256,5 +256,7 @@ constexpr display::Bitmap CONTINUE_BUTTON = {
     240,
     52,
     CONTINUE_BUTTON_DATA,
-    2959
+    2959,
+    false,
+    0
 };

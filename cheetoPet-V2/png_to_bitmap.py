@@ -154,7 +154,7 @@ def convert_image(path, transparent_index=0):
     return width, height, encode_rle(indices)
 
 
-def make_header(name, width, height, data):
+def make_header(name, width, height, data, transparency=None):
     lines = [
         "#pragma once",
         "#include <stdint.h>",
@@ -176,7 +176,9 @@ def make_header(name, width, height, data):
         f"    {width},",
         f"    {height},",
         f"    {name}_DATA,",
-        f"    {len(data)}",
+        f"    {len(data)},",
+        f"    {'true' if transparency is not None else 'false'},",
+        f"    {transparency if transparency is not None else 0}",
         "};",
         ""
     ])
@@ -193,16 +195,19 @@ def main():
     parser.add_argument("-o", "--output", type=Path)
     parser.add_argument("-n", "--name", default=None)
     parser.add_argument(
+        "-t",
+        "--transparency",
         "--transparent-index",
+        dest="transparency",
         type=int,
-        default=0,
-        help="Palette index used for transparent pixels (default: 0)"
+        default=None,
+        help="Palette index used for transparent pixels"
     )
 
     args = parser.parse_args()
 
-    if not 0 <= args.transparent_index < 32:
-        parser.error("Transparent index must be between 0 and 31.")
+    if args.transparency is not None and not 0 <= args.transparency < 32:
+        parser.error("Transparency index must be between 0 and 31.")
 
     if not args.input.exists():
         parser.error(f"Input file does not exist: {args.input}")
@@ -214,10 +219,10 @@ def main():
 
     width, height, data = convert_image(
         args.input,
-        args.transparent_index
+        args.transparency if args.transparency is not None else 0
     )
 
-    header = make_header(name, width, height, data)
+    header = make_header(name, width, height, data, args.transparency)
 
     output = args.output or args.input.with_suffix(".h")
     output.write_text(header)

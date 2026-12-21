@@ -11,6 +11,8 @@ struct Bitmap {
     uint16_t height;
     const uint8_t* data;
     uint32_t dataSize;
+    bool transparency;
+    uint8_t transparentColor;
 };
 
 using Color = uint16_t;
@@ -268,7 +270,8 @@ public:
     void drawBitmap(
         int x, 
         int y, 
-        const Bitmap& bitmap
+        const Bitmap& bitmap,
+        int scale
     );
 
     uint8_t getPixel(

@@ -8,6 +8,7 @@ class GeneralPC : public General
 {
 public:
     void delay(int milliseconds) override;
+    unsigned long millis() override;
 };
 
 }
