@@ -1,6 +1,6 @@
 #pragma once
 #include <stdint.h>
-#include "../drivers/display/Display.h"
+#include "../../../drivers/display/Display.h"
 
 constexpr uint8_t GOOSE_STILL_DATA[] = {
     0x8D, 0x1B, 0x83, 0x00, 0x92, 0x1B, 0x00, 0x00, 0x83, 0x15, 0x00, 0x00,

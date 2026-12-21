@@ -1,6 +1,6 @@
 #pragma once
 #include <stdint.h>
-#include "../drivers/display/Display.h"
+#include "../../../drivers/display/Display.h"
 
 constexpr uint8_t NEW_PLAYER_BUTTON_DATA[] = {
     0xFF, 0x00, 0x8A, 0x00, 0x00, 0x05, 0xE8, 0x00, 0x00, 0x05, 0x84, 0x00,

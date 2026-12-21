@@ -1,6 +1,6 @@
 #pragma once
 #include <stdint.h>
-#include "../drivers/display/Display.h"
+#include "../../../drivers/display/Display.h"
 
 constexpr uint8_t WELCOME_DATA[] = {
     0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00, 0xFF, 0x00,

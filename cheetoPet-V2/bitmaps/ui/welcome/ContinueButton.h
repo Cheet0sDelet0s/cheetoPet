@@ -1,6 +1,6 @@
 #pragma once
 #include <stdint.h>
-#include "../drivers/display/Display.h"
+#include "../../../drivers/display/Display.h"
 
 constexpr uint8_t CONTINUE_BUTTON_DATA[] = {
     0xFF, 0x00, 0xE5, 0x00, 0x01, 0x9C, 0x03, 0xAE, 0x00, 0x00, 0x1C, 0x82,

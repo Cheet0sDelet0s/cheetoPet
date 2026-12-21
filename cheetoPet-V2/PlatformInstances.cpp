@@ -21,3 +21,8 @@ namespace dev {
         dev::buttons
     );
 }
+
+namespace pet {
+    Pet pet;
+    
+}

@@ -2,11 +2,12 @@
 #include "drivers/display/fonts/Font5x7.h"
 
 // bitmaps
-#include "bitmaps/Welcome.h"
-#include "bitmaps/ContinueButton.h"
-#include "bitmaps/NewPetButton.h"
-#include "bitmaps/NewPlayerButton.h"
-#include "bitmaps/GooseStill.h"
+#include "bitmaps/ui/welcome/Welcome.h"
+#include "bitmaps/ui/welcome/ContinueButton.h"
+#include "bitmaps/ui/welcome/NewPetButton.h"
+#include "bitmaps/ui/welcome/NewPlayerButton.h"
+#include "bitmaps/pets/goose/GooseStill.h"
+#include "bitmaps/pets/goose/GooseWalk1.h"
 
 // display audio rtc etc objects
 #include "PlatformInstances.h"
@@ -117,7 +118,7 @@ int main() {
         by = 200;
     }
 
-    for (int bright = 256; bright > -255; bright -= 4) {
+    for (int bright = 255; bright > -255; bright -= 4) {
         dev::display.setSoftBrightness(bright);
         dev::display.drawBitmap(0, by, button, 1);
         dev::display.present();

@@ -23,10 +23,23 @@ public:
     float updateMood();
 
     void updatePet();
+    bool updateMovement();
+
+    void setMoveTarget(int x, int y);
 private:
     unsigned long previousMillis_ = 0;
-    unsigned long updateInterval_ = 1000; // miliseconds
 
+    unsigned long updateInterval_ = 1000; // miliseconds
+    int moveSpeed = 10;
+
+    int petX_ = 50;
+    int petY_ = 50;
+
+    unsigned long previousMoveMillis_ = 0;
+
+    int destX_ = 50;
+    int destY_ = 50;
+    
 };
 
 }

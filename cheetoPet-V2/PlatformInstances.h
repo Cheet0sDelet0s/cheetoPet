@@ -2,6 +2,7 @@
 
 #include "drivers/Platform.h"
 #include "ui/Ui.h"
+#include "pet/Pet.h"
 
 namespace dev { // devices
     extern platform::RTC clock;
@@ -15,4 +16,8 @@ namespace dev { // devices
     extern platform::Storage internalStorage;
     extern platform::Storage cartridgeStorage;
     extern ui::Ui ui;
+}
+
+namespace pet {
+    extern Pet pet;
 }
