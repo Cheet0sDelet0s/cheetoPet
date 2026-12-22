@@ -131,6 +131,14 @@ int main() {
 
     dev::g.delay(500);
     dev::display.setSoftBrightness(0);
+
+    // Run independent behaviors concurrently.
+    auto behaviorRoot = std::make_shared<behavior::Parallel>();
+    behaviorRoot->addChild(
+        std::make_shared<pet::IdleMoveBehavior>(pet::pet));
+    behaviorRoot->addChild(
+        std::make_shared<pet::SpeechBehavior>(pet::pet));
+    pet::pet.setBehaviorRoot(behaviorRoot);
     
     ml::mainLoop();
 

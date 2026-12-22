@@ -9,7 +9,7 @@ int constrain(int value, int min, int max)
     return value;
 }
 
-int randint(int min, int max) {
+int randint(int min, int max) { // generate random int between min (inclusive) and max (inclusive) 
     static thread_local std::mt19937 gen{std::random_device{}()};
     std::uniform_int_distribution<int> dist(min, max);
     return dist(gen);

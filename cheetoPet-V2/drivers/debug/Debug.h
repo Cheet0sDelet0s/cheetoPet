@@ -14,7 +14,12 @@ public:
     virtual void stop() = 0;
 
     virtual void print(std::string text) = 0;
+    virtual void print(bool text) = 0;
+    virtual void print(int text) = 0;
+    
     virtual void println(std::string text) = 0;
+    virtual void println(bool text) = 0;
+    virtual void println(int text) = 0;
 
 };
 

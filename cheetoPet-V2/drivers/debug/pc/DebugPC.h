@@ -11,7 +11,12 @@ public:
     void stop() override;
 
     void print(std::string text) override;
+    void print(bool text) override;
+    void print(int text) override;
+    
     void println(std::string text) override;
+    void println(bool text) override;
+    void println(int text) override;
 private:
     bool active_ = false;
 };

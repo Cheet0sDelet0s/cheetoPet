@@ -640,6 +640,26 @@ GLYPH(glyph_9,
     0b11100,
 );
 
+GLYPH(glyph_period,
+    0b0,
+    0b0,
+    0b0,
+    0b0,
+    0b0,
+    0b0,
+    0b1,
+);
+
+GLYPH(glyph_comma,
+    0b0,
+    0b0,
+    0b0,
+    0b0,
+    0b0,
+    0b1,
+    0b1,
+);
+
 GLYPH(glyph_colon,
     0b0,
     0b1,
@@ -877,6 +897,8 @@ const Glyph glyphs[] =
     { '8', 5, 7, 6, 0, 0, glyph_8 },
     { '9', 5, 7, 6, 0, 0, glyph_9 },
 
+    { '.', 1, 7, 3, 0, 0, glyph_period},
+    { ',', 1, 7, 3, 0, 0, glyph_comma},
     { ':', 1, 7, 3, 0, 0, glyph_colon },
     { '!', 1, 7, 3, 0, 0, glyph_exclaim },
     { '?', 5, 7, 6, 0, 0, glyph_question },

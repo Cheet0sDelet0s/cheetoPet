@@ -1,11 +1,14 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
+#include <string>
+
+#include "BehaviorTree.h"
 #include "../drivers/general/General.h"
 #include "../PlatformInstances.h"
 
-// == bitmaps
-
+// ====== bitmaps
 // goose
 #include "../bitmaps/pets/goose/GooseStill1.h"
 #include "../bitmaps/pets/goose/GooseStill2.h"
@@ -14,17 +17,28 @@
 #include "../bitmaps/pets/goose/GooseWalk3.h"
 #include "../bitmaps/pets/goose/GooseBack1.h"
 #include "../bitmaps/pets/goose/GooseBack2.h"
+#include "../bitmaps/pets/goose/GooseBack3.h"
 #include "../bitmaps/pets/goose/GooseFront1.h"
 #include "../bitmaps/pets/goose/GooseFront2.h"
+#include "../bitmaps/pets/goose/GooseFront3.h"
 
 namespace pet {
 
 struct PetAnimationSet {
     const display::Bitmap* stillFrames[2];
     const display::Bitmap* sideFrames[3];
-    const display::Bitmap* upFrames[2];
-    const display::Bitmap* downFrames[2];
+    const display::Bitmap* upFrames[3];
+    const display::Bitmap* downFrames[3];
 };
+
+inline std::string speechLines[] = {
+    "hello",
+    "how are you",
+    "hmm what to do",
+    "this is a really long piece of text; designed to test text wrapping, and the speech bubble in general. very interesting."
+};
+
+inline size_t speechLinesCount = sizeof speechLines / sizeof speechLines[0];
 
 class Pet {
 public:
@@ -37,8 +51,8 @@ public:
     PetAnimationSet animations = {
         {&GOOSE_STILL1, &GOOSE_STILL2},
         {&GOOSE_WALK1, &GOOSE_WALK2, &GOOSE_WALK3},
-        {&GOOSE_BACK1, &GOOSE_BACK2},
-        {&GOOSE_FRONT1, &GOOSE_FRONT2}
+        {&GOOSE_BACK1, &GOOSE_BACK2, &GOOSE_BACK3},
+        {&GOOSE_FRONT1, &GOOSE_FRONT2, &GOOSE_FRONT3}
     };
 
     float hungerModifier = 1.00f; // how much hunger the pet loses every update
@@ -51,8 +65,17 @@ public:
 
     void updatePet();
     bool updateMovement();
+    bool isMoving() const;
+    void getPosition(int& x, int& y) const;
 
     void setMoveTarget(int x, int y);
+
+    void setBehaviorRoot(const std::shared_ptr<behavior::Node>& behaviorRoot);
+    behavior::Status tickBehaviorTree();
+
+    void setSpeechText(const std::string& text);
+    void clearSpeechText();
+    const std::string& speechText() const;
 
     void drawPet();
 private:
@@ -85,6 +108,34 @@ private:
     MovementDirection movementDirection_ = MovementDirection::Still;
     MovementDirection lastDrawDirection_ = MovementDirection::Still;
     bool flipped_ = false;
+
+    std::string speechText_;
+
+    std::shared_ptr<behavior::Node> behaviorRoot_;
+};
+
+class IdleMoveBehavior : public behavior::Node {
+public:
+    explicit IdleMoveBehavior(Pet& pet);
+    behavior::Status tick() override;
+
+private:
+    Pet& pet_;
+    unsigned long idleSinceMillis_ = 0;
+    bool idleTimerInitialized_ = false;
+};
+
+class SpeechBehavior : public behavior::Node {
+public:
+    explicit SpeechBehavior(Pet& pet);
+    behavior::Status tick() override;
+
+private:
+    Pet& pet_;
+    std::string speechText_;
+    int speechTimer_ = 0;
+    int speechCooldownFrames_ = 200;
+    int speechRemainingFrames_ = 0;
 };
 
 }
