@@ -6,11 +6,12 @@
 #include "bitmaps/ui/welcome/ContinueButton.h"
 #include "bitmaps/ui/welcome/NewPetButton.h"
 #include "bitmaps/ui/welcome/NewPlayerButton.h"
-#include "bitmaps/pets/goose/GooseStill.h"
-#include "bitmaps/pets/goose/GooseWalk1.h"
 
 // display audio rtc etc objects
 #include "PlatformInstances.h"
+
+// scripts
+#include "MainLoop.h"
 
 int main() {
     dev::debug.begin();
@@ -128,12 +129,10 @@ int main() {
     dev::display.setSoftBrightness(-255);
     dev::display.present();
 
-    dev::g.delay(1000);
+    dev::g.delay(500);
     dev::display.setSoftBrightness(0);
-    dev::display.fillScreen(display::YELLOW);
-    dev::display.drawBitmap(0, 0, GOOSE_STILL, 6);
-    dev::display.present();
-    dev::g.delay(4000);
     
+    ml::mainLoop();
+
     return 0;
 }

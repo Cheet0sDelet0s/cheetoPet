@@ -1,5 +1,5 @@
 #pragma once
 
-namespace main {
+namespace ml {
     void mainLoop();
 }

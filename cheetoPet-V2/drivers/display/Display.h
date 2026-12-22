@@ -268,10 +268,36 @@ public:
     );
 
     void drawBitmap(
+        const Bitmap& bitmap
+    );
+
+    void drawBitmap(
+        int x, 
+        int y, 
+        const Bitmap& bitmap
+    );
+
+    void drawBitmap(
         int x, 
         int y, 
         const Bitmap& bitmap,
         int scale
+    );
+
+    void drawBitmap(
+        int x, 
+        int y, 
+        const Bitmap& bitmap,
+        int scale,
+        bool flipped
+    );
+
+    void drawBitmapHelper(
+        int x, 
+        int y, 
+        const Bitmap& bitmap, 
+        int scale, 
+        bool flipped
     );
 
     uint8_t getPixel(

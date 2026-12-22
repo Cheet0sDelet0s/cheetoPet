@@ -158,7 +158,7 @@ def make_header(name, width, height, data, transparency=None):
     lines = [
         "#pragma once",
         "#include <stdint.h>",
-        "#include \"../drivers/display/Display.h\"",
+        "#include \"../../../drivers/display/Display.h\" // IWYU pragma: keep",
         "",
         f"constexpr uint8_t {name}_DATA[] = {{"
     ]

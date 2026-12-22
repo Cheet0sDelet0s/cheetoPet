@@ -4,6 +4,10 @@
 #include "ui/Ui.h"
 #include "pet/Pet.h"
 
+namespace pet {
+    class Pet;
+}
+
 namespace dev { // devices
     extern platform::RTC clock;
     extern platform::Battery bat;
@@ -19,5 +23,5 @@ namespace dev { // devices
 }
 
 namespace pet {
-    extern Pet pet;
+    extern pet::Pet pet;
 }

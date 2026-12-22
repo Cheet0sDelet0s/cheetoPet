@@ -874,8 +874,23 @@ void Display::drawMonoBitmap(
     }
 }
 
+void Display::drawBitmap(const Bitmap& bitmap) {
+    drawBitmapHelper(0, 0, bitmap, 1, false);
+}
 
-void Display::drawBitmap(int x, int y, const Bitmap& bitmap, int scale)
+void Display::drawBitmap(int x, int y, const Bitmap& bitmap) {
+    drawBitmapHelper(x, y, bitmap, 1, false);
+}
+
+void Display::drawBitmap(int x, int y, const Bitmap& bitmap, int scale) {
+    drawBitmapHelper(x, y, bitmap, scale, false);
+}
+
+void Display::drawBitmap(int x, int y, const Bitmap& bitmap, int scale, bool flipped) {
+    drawBitmapHelper(x, y, bitmap, scale, flipped);
+}
+
+void Display::drawBitmapHelper(int x, int y, const Bitmap& bitmap, int scale, bool flipped)
 {
     if (!bitmap.data || !bitmap.width || !bitmap.height)
         return;
@@ -894,12 +909,14 @@ void Display::drawBitmap(int x, int y, const Bitmap& bitmap, int scale)
 
     auto draw = [&](uint8_t colour)
     {
+        const int drawPx = flipped ? bitmap.width - 1 - px : px;
+
         if (!bitmap.transparency || colour != bitmap.transparentColor)
         {
             for (int sy = 0; sy < scale; ++sy)
             {
                 for (int sx = 0; sx < scale; ++sx)
-                    drawPixel(x + px * scale + sx,
+                    drawPixel(x + drawPx * scale + sx,
                               y + py * scale + sy,
                               colour);
             }

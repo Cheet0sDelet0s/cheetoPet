@@ -7,7 +7,6 @@
 #include <cstdint>
 #include <random>
 
-
 namespace general {
 
 class General
@@ -18,5 +17,5 @@ public:
 };
 
 int constrain(int value, int min, int max);
-
+int randint(int min, int max);
 }
