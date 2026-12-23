@@ -170,7 +170,6 @@ behavior::Status SpeechBehavior::tick() {
         return behavior::Status::Failure;
     }
 
-    dev::debug.println(speechTimer_);
     speechTimer_++;
     if (speechTimer_ >= speechCooldownFrames_) {
         speechText_ = speechLines[general::randint(0, speechLinesCount - 1)];
@@ -197,8 +196,9 @@ behavior::Status HungrySpeechBehavior::tick() {
     }
 
     if (!speechBehavior_->isSpeaking()) {
-        speechBehavior_->requestSpeech(hungrySpeechLines[general::randint(0, hungrySpeechLinesCount - 1)]);
-        nextRequestMillis_ = currentMillis + 6000;
+        std::string text = hungrySpeechLines[general::randint(0, hungrySpeechLinesCount - 1)];
+        speechBehavior_->requestSpeech(text);
+        nextRequestMillis_ = currentMillis + text.length() * 12;
     }
     succeededThisTick_ = true;
     return behavior::Status::Success;

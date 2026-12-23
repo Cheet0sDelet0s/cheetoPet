@@ -52,7 +52,7 @@ inline size_t hungrySpeechLinesCount = sizeof hungrySpeechLines / sizeof hungryS
 
 class Pet {
 public:
-    uint8_t petHunger = 10;
+    uint8_t petHunger = 50;
     uint8_t petFun = 50;
     uint8_t petSleep = 50;
     uint8_t petPoop = 50;
@@ -98,7 +98,7 @@ private:
 
     unsigned long previousMillis_ = 0;
 
-    unsigned long updateInterval_ = 1000; // miliseconds
+    unsigned long updateInterval_ = 10000; // miliseconds
     int moveSpeed = 30;
 
     int petX_ = 50;
