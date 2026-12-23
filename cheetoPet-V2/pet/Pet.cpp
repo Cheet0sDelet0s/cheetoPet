@@ -1,6 +1,7 @@
 #include "Pet.h"
 
 #include <algorithm>
+#include <utility>
 #include <vector>
 
 namespace pet {
@@ -125,6 +126,27 @@ SpeechBehavior::SpeechBehavior(Pet& pet)
 IdleMoveBehavior::IdleMoveBehavior(Pet& pet)
     : pet_(pet) {}
 
+HungrySpeechBehavior::HungrySpeechBehavior(
+    Pet& pet,
+    const std::shared_ptr<SpeechBehavior>& speechBehavior)
+    : pet_(pet), speechBehavior_(speechBehavior) {}
+
+void SpeechBehavior::requestSpeech(const std::string& text) {
+    if (!speechRequested_) {
+        requestedSpeech_ = text;
+        speechRequested_ = true;
+    }
+}
+
+bool SpeechBehavior::isSpeaking() const {
+    return speechRemainingFrames_ > 0;
+}
+
+void SpeechBehavior::setNormalSpeechBlockedWhen(
+    std::function<bool()> predicate) {
+    normalSpeechBlockedWhen_ = std::move(predicate);
+}
+
 behavior::Status SpeechBehavior::tick() {
     if (speechRemainingFrames_ > 0) {
         --speechRemainingFrames_;
@@ -133,6 +155,21 @@ behavior::Status SpeechBehavior::tick() {
         }
         return behavior::Status::Running;
     }
+
+    if (speechRequested_) {
+        speechText_ = requestedSpeech_;
+        requestedSpeech_.clear();
+        speechRequested_ = false;
+        speechRemainingFrames_ =
+            std::max(1, static_cast<int>(speechText_.length() * 12));
+        pet_.setSpeechText(speechText_);
+        return behavior::Status::Running;
+    }
+
+    if (normalSpeechBlockedWhen_ && normalSpeechBlockedWhen_()) {
+        return behavior::Status::Failure;
+    }
+
     dev::debug.println(speechTimer_);
     speechTimer_++;
     if (speechTimer_ >= speechCooldownFrames_) {
@@ -144,6 +181,31 @@ behavior::Status SpeechBehavior::tick() {
     } else {
         return behavior::Status::Failure;
     }
+}
+
+behavior::Status HungrySpeechBehavior::tick() {
+    succeededThisTick_ = false;
+
+    if (pet_.petHunger >= 20) {
+        return behavior::Status::Failure;
+    }
+
+    unsigned long currentMillis = dev::g.millis();
+    if (nextRequestMillis_ != 0 && currentMillis < nextRequestMillis_) {
+        succeededThisTick_ = true;
+        return behavior::Status::Success;
+    }
+
+    if (!speechBehavior_->isSpeaking()) {
+        speechBehavior_->requestSpeech(hungrySpeechLines[general::randint(0, hungrySpeechLinesCount - 1)]);
+        nextRequestMillis_ = currentMillis + 6000;
+    }
+    succeededThisTick_ = true;
+    return behavior::Status::Success;
+}
+
+bool HungrySpeechBehavior::succeededThisTick() const {
+    return succeededThisTick_;
 }
 
 behavior::Status IdleMoveBehavior::tick() {
@@ -250,8 +312,7 @@ void Pet::drawPet()
         const int textSize = 1;
         const int fontHeight = dev::display.fontHeight();
         const int lineSpacing = dev::display.getFont().lineSpacing;
-        const int maxTextWidth = std::max(1, screenWidth -
-            2 * (edgeMargin + arrowSize + bubblePadding));
+        const int maxTextWidth = std::max(1, screenWidth - 2 * (edgeMargin + arrowSize + bubblePadding) - 35);
 
         std::vector<std::string> lines;
         const std::string& text = speechText();

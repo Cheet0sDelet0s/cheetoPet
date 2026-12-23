@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -38,11 +39,20 @@ inline std::string speechLines[] = {
     "this is a really long piece of text; designed to test text wrapping, and the speech bubble in general. very interesting."
 };
 
+inline std::string hungrySpeechLines[] = {
+    "i'm hungry!",
+    "feed me",
+    "oh my god feed me please",
+    "im so hungry...",
+    "you know food? i would LOVE some."
+};
+
 inline size_t speechLinesCount = sizeof speechLines / sizeof speechLines[0];
+inline size_t hungrySpeechLinesCount = sizeof hungrySpeechLines / sizeof hungrySpeechLines[0];
 
 class Pet {
 public:
-    uint8_t petHunger = 50;
+    uint8_t petHunger = 10;
     uint8_t petFun = 50;
     uint8_t petSleep = 50;
     uint8_t petPoop = 50;
@@ -129,13 +139,33 @@ class SpeechBehavior : public behavior::Node {
 public:
     explicit SpeechBehavior(Pet& pet);
     behavior::Status tick() override;
+    void requestSpeech(const std::string& text);
+    bool isSpeaking() const;
+    void setNormalSpeechBlockedWhen(std::function<bool()> predicate);
 
 private:
     Pet& pet_;
     std::string speechText_;
+    std::string requestedSpeech_;
+    bool speechRequested_ = false;
     int speechTimer_ = 0;
     int speechCooldownFrames_ = 200;
     int speechRemainingFrames_ = 0;
+    std::function<bool()> normalSpeechBlockedWhen_;
+};
+
+class HungrySpeechBehavior : public behavior::Node {
+public:
+    HungrySpeechBehavior(Pet& pet,
+        const std::shared_ptr<SpeechBehavior>& speechBehavior);
+    behavior::Status tick() override;
+    bool succeededThisTick() const;
+
+private:
+    Pet& pet_;
+    std::shared_ptr<SpeechBehavior> speechBehavior_;
+    unsigned long nextRequestMillis_ = 0;
+    bool succeededThisTick_ = false;
 };
 
 }

@@ -134,10 +134,22 @@ int main() {
 
     // Run independent behaviors concurrently.
     auto behaviorRoot = std::make_shared<behavior::Parallel>();
+    auto speechBehavior =
+        std::make_shared<pet::SpeechBehavior>(pet::pet);
+    auto hungrySpeechBehavior =
+        std::make_shared<pet::HungrySpeechBehavior>(
+            pet::pet, speechBehavior);
+    speechBehavior->setNormalSpeechBlockedWhen(
+        [hungrySpeechBehavior]() {
+            return hungrySpeechBehavior->succeededThisTick();
+        });
+
+    // Tick the higher-priority behavior before normal speech.
     behaviorRoot->addChild(
         std::make_shared<pet::IdleMoveBehavior>(pet::pet));
     behaviorRoot->addChild(
-        std::make_shared<pet::SpeechBehavior>(pet::pet));
+        hungrySpeechBehavior);
+    behaviorRoot->addChild(speechBehavior);
     pet::pet.setBehaviorRoot(behaviorRoot);
     
     ml::mainLoop();
