@@ -1,4 +1,4 @@
-#include "PlatformInstances.h"
+#include "Instances.h"
 
 namespace dev {
     platform::RTC clock;
@@ -25,4 +25,8 @@ namespace dev {
 namespace pet {
     Pet pet;
     
+}
+
+namespace ui {
+    Navbar navbar;
 }

@@ -8,7 +8,7 @@
 #include "bitmaps/ui/welcome/NewPlayerButton.h"
 
 // display audio rtc etc objects
-#include "PlatformInstances.h"
+#include "Instances.h"
 
 // scripts
 #include "MainLoop.h"

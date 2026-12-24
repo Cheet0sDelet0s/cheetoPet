@@ -3,6 +3,7 @@
 #include "drivers/Platform.h"
 #include "ui/Ui.h"
 #include "pet/Pet.h"
+#include "ui/navbar/Navbar.h"
 
 namespace pet {
     class Pet;
@@ -24,4 +25,9 @@ namespace dev { // devices
 
 namespace pet {
     extern pet::Pet pet;
+}
+
+namespace ui {
+    class Navbar;
+    extern Navbar navbar;
 }

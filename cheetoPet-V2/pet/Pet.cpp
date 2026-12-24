@@ -231,11 +231,11 @@ behavior::Status IdleMoveBehavior::tick() {
 
     int targetX = general::randint(0, dev::display.width());
     int targetY = general::randint(0, dev::display.height());
-    for (int attempts = 0; attempts < 8 &&
-         targetX == currentX && targetY == currentY; ++attempts) {
-        targetX = general::randint(0, dev::display.width());
-        targetY = general::randint(0, dev::display.height());
-    }
+    // for (int attempts = 0; attempts < 8 &&
+    //      targetX == currentX && targetY == currentY; ++attempts) {
+    //     targetX = general::randint(0, dev::display.width());
+    //     targetY = general::randint(0, dev::display.height());
+    // }
 
     if (targetX == currentX && targetY == currentY) {
         targetX = currentX < dev::display.width() ? currentX + 1 : currentX - 1;
@@ -297,7 +297,9 @@ void Pet::drawPet()
 
     if (animFrame_ >= frameCount) animFrame_ = 0;
     dev::display.drawBitmap(petX_, petY_, *drawFrames[animFrame_], 2,
-        drawDirection == MovementDirection::Horizontal && flipped_);
+        (drawDirection == MovementDirection::Horizontal ||
+         drawDirection == MovementDirection::Still) &&
+        flipped_);
 
     if (!speechText().empty()) {
         dev::display.setTextSize(1);
