@@ -3,6 +3,8 @@
 #include "../../Instances.h"
 #include "../../drivers/display/Display.h"
 
+#include "../../bitmaps/misc/debug/MissingTexture.h"
+
 #include <string>
 
 namespace ui { // navbar
@@ -10,10 +12,14 @@ namespace ui { // navbar
 class Navbar {
 public:
     void draw();
+
+    void setAIcon(const display::Bitmap* icon, std::string hint);
+    void setXIcon(const display::Bitmap* icon, std::string hint);
+    void setBIcon(const display::Bitmap* icon, std::string hint);
 private:
-    display::Bitmap* aIcon_;
-    display::Bitmap* xIcon_;
-    display::Bitmap* bIcon_;
+    display::Bitmap* aIcon_ = const_cast<display::Bitmap *>(&MISSING_TEXTURE);
+    display::Bitmap* xIcon_ = const_cast<display::Bitmap *>(&MISSING_TEXTURE);
+    display::Bitmap* bIcon_ = const_cast<display::Bitmap *>(&MISSING_TEXTURE);
 
     std::string aHint_;
     std::string xHint_;
