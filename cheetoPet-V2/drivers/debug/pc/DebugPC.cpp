@@ -18,6 +18,12 @@ void PCDebug::stop()
     active_ = false;
 }
 
+void PCDebug::print(const char* text)
+{
+    std::cout << text;
+    if (!active_) std::cout << "\n--- warning! debug is supposed to be off here!\n";
+}
+
 void PCDebug::print(std::string text)
 {
     std::cout << text;
@@ -34,6 +40,12 @@ void PCDebug::print(bool text)
 void PCDebug::print(int text)
 {
     std::cout << std::to_string(text);
+    if (!active_) std::cout << "\n--- warning! debug is supposed to be off here!\n";
+}
+
+void PCDebug::println(const char* text)
+{
+    std::cout << text << "\n";
     if (!active_) std::cout << "\n--- warning! debug is supposed to be off here!\n";
 }
 

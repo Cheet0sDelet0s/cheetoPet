@@ -546,6 +546,42 @@ void Display::drawRoundRect(
     }
 }
 
+void Display::drawThickRoundRect(
+    int x,
+    int y,
+    int w,
+    int h,
+    int radius,
+    int thickness,
+    uint8_t color)
+{
+    if (w <= 0 || h <= 0 || thickness <= 0)
+        return;
+
+    const int maxThickness =
+        (std::min(w, h) + 1) / 2;
+
+    thickness = std::min(thickness, maxThickness);
+
+    for (int inset = 0; inset < thickness; ++inset)
+    {
+        const int insetWidth = w - 2 * inset;
+        const int insetHeight = h - 2 * inset;
+
+        if (insetWidth <= 0 || insetHeight <= 0)
+            return;
+
+        drawRoundRect(
+            x + inset,
+            y + inset,
+            insetWidth,
+            insetHeight,
+            std::max(0, radius - inset),
+            color
+        );
+    }
+}
+
 void Display::fillRoundRect(
     int x,
     int y,

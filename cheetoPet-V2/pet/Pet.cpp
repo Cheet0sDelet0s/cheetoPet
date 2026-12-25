@@ -229,8 +229,8 @@ behavior::Status IdleMoveBehavior::tick() {
     int currentY;
     pet_.getPosition(currentX, currentY);
 
-    int targetX = general::randint(0, dev::display.width());
-    int targetY = general::randint(0, dev::display.height());
+    int targetX = general::randint(0, dev::display.width() - 24);
+    int targetY = general::randint(50, dev::display.height());
     // for (int attempts = 0; attempts < 8 &&
     //      targetX == currentX && targetY == currentY; ++attempts) {
     //     targetX = general::randint(0, dev::display.width());

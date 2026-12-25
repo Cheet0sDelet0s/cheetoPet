@@ -198,6 +198,16 @@ public:
         uint8_t color
     );
 
+    void drawThickRoundRect(
+        int x,
+        int y,
+        int w,
+        int h,
+        int radius,
+        int thickness,
+        uint8_t color
+    );
+
     void fillRoundRect(
         int x,
         int y,
