@@ -1,13 +1,9 @@
 #pragma once
 
 #include "drivers/Platform.h"
-#include "ui/Ui.h"
 #include "pet/Pet.h"
 #include "ui/navbar/Navbar.h"
-
-namespace pet {
-    class Pet;
-}
+#include "player/Player.h"
 
 namespace dev { // devices
     extern platform::RTC clock;
@@ -20,14 +16,19 @@ namespace dev { // devices
     extern platform::Debug debug;
     extern platform::Storage internalStorage;
     extern platform::Storage cartridgeStorage;
-    extern ui::Ui ui;
 }
 
 namespace pet {
+    class Pet;
     extern pet::Pet pet;
 }
 
 namespace ui {
     class Navbar;
     extern Navbar navbar;
+}
+
+namespace player {
+    class Player;
+    extern Player player;
 }

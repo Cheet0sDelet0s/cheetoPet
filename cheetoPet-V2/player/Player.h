@@ -12,7 +12,9 @@ public:
     float money = 20;
     
     std::vector<int> inventory = {0};
-    std::vector<item::PlacedItem> houseItems = {};
+    std::vector<item::PlacedItem> houseItems = {{0, 40, 150}};
+
+    void drawHouse();
 };
 
 }

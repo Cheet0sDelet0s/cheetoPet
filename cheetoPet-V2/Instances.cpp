@@ -15,11 +15,6 @@ namespace dev {
 
     platform::Storage cartridgeStorage =
         platform::createCartridgeStorage();
-
-    ui::Ui ui(
-        dev::display,
-        dev::buttons
-    );
 }
 
 namespace pet {
@@ -29,4 +24,8 @@ namespace pet {
 
 namespace ui {
     Navbar navbar;
+}
+
+namespace player {
+    Player player;
 }

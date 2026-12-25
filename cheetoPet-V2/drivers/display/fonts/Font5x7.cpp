@@ -786,6 +786,14 @@ GLYPH(glyph_slash,
     0b1000,
 );
 
+GLYPH(glyph_plus,
+    0b00100,
+    0b00100,
+    0b11111,
+    0b00100,
+    0b00100,
+);
+
 GLYPH(glyph_dash,
     0b11111,
 );
@@ -912,6 +920,7 @@ const Glyph glyphs[] =
     { '(', 3, 7, 4, 0, 0, glyph_openbrack },
     { ')', 3, 7, 4, 0, 0, glyph_closedbrack },
     { '/', 4, 7, 5, 0, 0, glyph_slash },
+    { '+', 5, 5, 5, 0, 2, glyph_plus },
     { '-', 5, 1, 6, 0, 3, glyph_dash },
     { '_', 5, 1, 6, 0, 6, glyph_dash },
     { '*', 5, 5, 6, 0, 1, glyph_asterisk },
