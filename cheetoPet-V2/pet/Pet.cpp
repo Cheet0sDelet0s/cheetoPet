@@ -1,10 +1,14 @@
 #include "Pet.h"
 
-#include <algorithm>
-#include <utility>
+// #include <algorithm>
+// #include <utility>
 #include <vector>
 
 namespace pet {
+
+Pet::Pet() {
+    setupBehaviorTree();
+}
 
 float Pet::updateMood() {
     petMood = (petHunger / 100 + petFun / 100 + petSleep / 100 + petCleanliness / 100);
@@ -26,17 +30,14 @@ void Pet::updatePet() { // can be called every frame - implements its own non-bl
     }
 
     updateMovement();
-}
 
-void Pet::setBehaviorRoot(const std::shared_ptr<behavior::Node>& behaviorRoot) {
-    behaviorRoot_ = behaviorRoot;
-}
-
-behavior::Status Pet::tickBehaviorTree() {
-    if (!behaviorRoot_) {
-        return behavior::Status::Success;
+    // update speech
+    if (speechRemainingFrames_ > 0) {
+        speechRemainingFrames_--;
     }
-    return behaviorRoot_->tick();
+    if (speechRemainingFrames_ == 0) {
+        clearSpeechText();
+    }
 }
 
 bool Pet::updateMovement() {
@@ -101,6 +102,7 @@ void Pet::setMoveTarget(int x, int y)
 
 void Pet::setSpeechText(const std::string& text) {
     speechText_ = text;
+    speechRemainingFrames_ = text.length() * 12;
 }
 
 void Pet::clearSpeechText() {
@@ -109,6 +111,13 @@ void Pet::clearSpeechText() {
 
 const std::string& Pet::speechText() const {
     return speechText_;
+}
+
+bt::Status Pet::requestSpeech(std::string text) {
+    if (speechRemainingFrames_ > 0) return bt::FAILURE;
+    setSpeechText(text);
+    lastSpeech = dev::g.millis();
+    return bt::SUCCESS;
 }
 
 bool Pet::isMoving() const {
@@ -120,131 +129,204 @@ void Pet::getPosition(int& x, int& y) const {
     y = petY_;
 }
 
-SpeechBehavior::SpeechBehavior(Pet& pet)
-    : pet_(pet) {}
-
-IdleMoveBehavior::IdleMoveBehavior(Pet& pet)
-    : pet_(pet) {}
-
-HungrySpeechBehavior::HungrySpeechBehavior(
-    Pet& pet,
-    const std::shared_ptr<SpeechBehavior>& speechBehavior)
-    : pet_(pet), speechBehavior_(speechBehavior) {}
-
-void SpeechBehavior::requestSpeech(const std::string& text) {
-    if (!speechRequested_) {
-        requestedSpeech_ = text;
-        speechRequested_ = true;
-    }
+// EATING
+bt::Status Pet::isHungry() {
+    if (petHunger <= 30) return bt::SUCCESS;
+    return bt::FAILURE;
 }
 
-bool SpeechBehavior::isSpeaking() const {
-    return speechRemainingFrames_ > 0;
+bt::Status Pet::checkIfFoodIsPresent() {
+    if (player::player.foodPresent) return bt::SUCCESS;
+    return bt::FAILURE;
 }
 
-void SpeechBehavior::setNormalSpeechBlockedWhen(
-    std::function<bool()> predicate) {
-    normalSpeechBlockedWhen_ = std::move(predicate);
-}
-
-behavior::Status SpeechBehavior::tick() {
-    if (speechRemainingFrames_ > 0) {
-        --speechRemainingFrames_;
-        if (speechRemainingFrames_ == 0) {
-            pet_.clearSpeechText();
+bt::Status Pet::moveToFood() {
+    bool found = false;
+    int x = 0;
+    int y = 0;
+    for (size_t i = 0; i < player::player.houseItems.size(); i++) { // search for the food
+        const item::PlacedItem& item = player::player.houseItems[i];
+        if (item::getItemFromID(item.id).edible) {
+            x = item.x - 27;
+            y = item.y - 20;
+            found = true;
+            break;
         }
-        return behavior::Status::Running;
     }
+    if (!found) return bt::FAILURE;
 
-    if (speechRequested_) {
-        speechText_ = requestedSpeech_;
-        requestedSpeech_.clear();
-        speechRequested_ = false;
-        speechRemainingFrames_ =
-            std::max(1, static_cast<int>(speechText_.length() * 12));
-        pet_.setSpeechText(speechText_);
-        return behavior::Status::Running;
-    }
-
-    if (normalSpeechBlockedWhen_ && normalSpeechBlockedWhen_()) {
-        return behavior::Status::Failure;
-    }
-
-    speechTimer_++;
-    if (speechTimer_ >= speechCooldownFrames_) {
-        speechText_ = speechLines[general::randint(0, speechLinesCount - 1)];
-        speechTimer_ = 0;
-        speechRemainingFrames_ = std::max(1, static_cast<int>(speechText_.length() * 12));
-        pet_.setSpeechText(speechText_);
-        return behavior::Status::Running;
-    } else {
-        return behavior::Status::Failure;
-    }
+    int targetX = general::constrain(x, 0, dev::display.width());
+    int targetY = general::constrain(y, 0, dev::display.height());
+    if (destX_ != targetX || destY_ != targetY) setMoveTarget(targetX, targetY);
+    if (petX_ == targetX && petY_ == targetY) return bt::SUCCESS;
+    return bt::RUNNING;
 }
 
-behavior::Status HungrySpeechBehavior::tick() {
-    succeededThisTick_ = false;
-
-    if (pet_.petHunger >= 20) {
-        return behavior::Status::Failure;
+bt::Status Pet::eatFood() {
+    static int eatProgress = 0;
+    eatProgress++;
+    isEating_ = true;
+    flipped_ = false;
+    if (eatProgress > 120) {
+        eatProgress = 0;
+        isEating_ = false;
+        for (uint8_t i = 0; i < player::player.houseItems.size(); i++) { // search for the food
+            item::PlacedItem item = player::player.houseItems[i];
+            if (item::getItemFromID(item.id).edible) {
+                player::player.houseItems.erase(player::player.houseItems.begin() + i);
+                petHunger += 30;
+            }
+        }
+        return bt::SUCCESS;
     }
+    return bt::RUNNING;
+}
 
+bt::Status Pet::hungrySpeechBehavior() {
+    requestSpeech(hungrySpeechLines[general::randint(0, hungrySpeechLinesCount - 1)]);
+    lastSpeech = dev::g.millis();
+    return bt::SUCCESS;
+}
+
+// IDLE MOVING
+
+bt::Status Pet::checkIfMoving() {
+    if (isMoving()) return bt::FAILURE;
+    return bt::SUCCESS;
+}
+
+bt::Status Pet::checkIfMovedRecently() {
     unsigned long currentMillis = dev::g.millis();
-    if (nextRequestMillis_ != 0 && currentMillis < nextRequestMillis_) {
-        succeededThisTick_ = true;
-        return behavior::Status::Success;
-    }
-
-    if (!speechBehavior_->isSpeaking()) {
-        std::string text = hungrySpeechLines[general::randint(0, hungrySpeechLinesCount - 1)];
-        speechBehavior_->requestSpeech(text);
-        nextRequestMillis_ = currentMillis + text.length() * 12;
-    }
-    succeededThisTick_ = true;
-    return behavior::Status::Success;
+    if (currentMillis - lastMove > 9000) return bt::SUCCESS;
+    return bt::FAILURE;
 }
 
-bool HungrySpeechBehavior::succeededThisTick() const {
-    return succeededThisTick_;
+bt::Status Pet::idleMoveBehavior() {
+    lastMove = dev::g.millis();
+    int targetX = general::randint(0, dev::display.width() - 32);
+    int targetY = general::randint(50, dev::display.height() - 60);
+    setMoveTarget(targetX, targetY);
+    return bt::SUCCESS;
 }
 
-behavior::Status IdleMoveBehavior::tick() {
-    if (pet_.isMoving()) {
-        idleSinceMillis_ = 0;
-        idleTimerInitialized_ = false;
-        return behavior::Status::Failure;
-    }
+// IDLE SPEAKING
 
+bt::Status Pet::checkIfSpeaking() {
+    if (speechRemainingFrames_ > 0) return bt::FAILURE;
+    return bt::SUCCESS;
+}
+
+bt::Status Pet::checkIfSpokenRecently() {
     unsigned long currentMillis = dev::g.millis();
-    if (!idleTimerInitialized_) {
-        idleSinceMillis_ = currentMillis;
-        idleTimerInitialized_ = true;
+    if (currentMillis - lastSpeech > 10000) return bt::SUCCESS;
+    return bt::FAILURE;
+}
+
+bt::Status Pet::idleSpeechBehavior() {
+    lastSpeech = dev::g.millis();
+    return requestSpeech(speechLines[general::randint(0, speechLinesCount - 1)]);
+}
+
+bt::Status Pet::lookForItem(int id) {
+    for (uint8_t i = 0; i < player::player.houseItems.size(); i++) {
+        if (player::player.houseItems[i].id == id) {
+            return bt::SUCCESS;
+        }
+    }
+    return bt::FAILURE;
+}
+
+bt::Status Pet::checkIfDoneItemBehaviorRecently() { // lord forgive me for this naming
+    const unsigned long COOLDOWN = 10000;
+    if (dev::g.millis() - lastItemBehavior > COOLDOWN) {
+        return bt::SUCCESS;
+    }
+    return bt::FAILURE;
+}
+
+bt::Status Pet::goToItem(int id) {
+    int x = 0;
+    int y = 0;
+    bool found = false;
+    for (uint8_t i = 0; i < player::player.houseItems.size(); i++) {
+        if (player::player.houseItems[i].id == id) {
+            found = true;
+            x = player::player.houseItems[i].x + 8;
+            y = player::player.houseItems[i].y ;
+        }
     }
 
-    if (currentMillis - idleSinceMillis_ < 1000) {
-        return behavior::Status::Failure;
+    if (!found) return bt::FAILURE;
+
+    int targetX = general::constrain(x, 0, dev::display.width());
+    int targetY = general::constrain(y, 0, dev::display.height());
+    if (destX_ != targetX || destY_ != targetY) setMoveTarget(targetX, targetY);
+    if (petX_ == targetX && petY_ == targetY) return bt::SUCCESS;
+    return bt::RUNNING;
+}
+
+bt::Status Pet::sitOnItem(int id) {
+    const unsigned long SIT_TIME = 5000;
+    static unsigned long sitStartTime = dev::g.millis();
+    static bool initedSit = false;
+
+    if (!initedSit) {
+        sitStartTime = dev::g.millis();
+        initedSit = true;
+        for (uint8_t i = 0; i < player::player.houseItems.size(); i++) {
+            if (player::player.houseItems[i].id == id) {
+                player::player.houseItems[i].ignoreLayers = true;
+            }
+        }
     }
+    
+    isSitting_ = true;
 
-    int currentX;
-    int currentY;
-    pet_.getPosition(currentX, currentY);
+    if (dev::g.millis() - sitStartTime > SIT_TIME) {
+        isSitting_ = false;
+        initedSit = false;
+        lastItemBehavior = dev::g.millis();
+        for (uint8_t i = 0; i < player::player.houseItems.size(); i++) {
+            if (player::player.houseItems[i].id == id) {
+                player::player.houseItems[i].ignoreLayers = false;
+            }
+        }
 
-    int targetX = general::randint(0, dev::display.width() - 24);
-    int targetY = general::randint(50, dev::display.height());
-    // for (int attempts = 0; attempts < 8 &&
-    //      targetX == currentX && targetY == currentY; ++attempts) {
-    //     targetX = general::randint(0, dev::display.width());
-    //     targetY = general::randint(0, dev::display.height());
-    // }
+        int targetX = general::constrain(petX_, 0, dev::display.width());
+        int targetY = general::constrain(petY_ + 30, 0, dev::display.height());
+        setMoveTarget(targetX, targetY);
 
-    if (targetX == currentX && targetY == currentY) {
-        targetX = currentX < dev::display.width() ? currentX + 1 : currentX - 1;
+        return bt::SUCCESS;
     }
+    return bt::RUNNING;
+}
 
-    pet_.setMoveTarget(targetX, targetY);
-    idleSinceMillis_ = 0;
-    idleTimerInitialized_ = false;
-    return behavior::Status::Success;
+void Pet::tickBehaviorTree() {
+    for (bt::Behavior& behavior : behaviors_) {
+        bt::Status result = behavior.run();
+        if (!behavior.parallel && result != bt::FAILURE) {
+            return;
+        }
+    }
+}
+
+void Pet::setupBehaviorTree() {
+    behaviors_.clear();
+    // Idle behaviors are fallbacks and run in parallel. Add higher-priority
+    // behaviors before these entries; a successful or running behavior will
+    // stop the tick from reaching the idle fallbacks.
+    behaviors_.emplace_back(
+        [this]() { return manageHunger.tick(); },
+        true);
+    behaviors_.emplace_back(
+        [this]() { return sitOnCouch.tick(); },
+        true);
+    behaviors_.emplace_back(
+        [this]() { return idleMoveSequence.tick(); },
+        true);
+    behaviors_.emplace_back(
+        [this]() { return idleSpeechSequence.tick(); },
+        true);
 }
 
 void Pet::drawPet()
@@ -273,8 +355,16 @@ void Pet::drawPet()
             break;
         case MovementDirection::Still:
         default:
-            drawFrames = animations.stillFrames;
-            frameCount = 2;
+            if (isEating_) {
+                drawFrames = animations.eatFrame;
+                frameCount = 1; 
+            } else if (isSitting_) {
+                drawFrames = animations.sitFrame;
+                frameCount = 1;
+            } else {
+                drawFrames = animations.stillFrames;
+                frameCount = 2;
+            }
             break;
     }
 

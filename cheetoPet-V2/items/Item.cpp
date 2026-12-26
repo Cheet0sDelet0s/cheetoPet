@@ -13,6 +13,15 @@ Item getItemFromID(int id) {
     return getItemFromID(999);
 }
 
+int countShopItems() {
+    int found = 0;
+    for (Item item : itemList) {
+        if (item.forSale) found += 1;
+    }
+    shopItems = found;
+    return found;
+}
+
 void PlacedItem::drawItem(int scale) {
     dev::display.drawBitmap(x, y, *getItemFromID(id).bmp, scale);
 }

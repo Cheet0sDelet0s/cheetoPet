@@ -1,13 +1,14 @@
 #pragma once
 
 #include <cstdint>
-#include <functional>
-#include <memory>
+// #include <functional>
+// #include <memory>
 #include <string>
+#include <vector>
 
-#include "BehaviorTree.h"
 #include "../drivers/general/General.h"
 #include "../Instances.h"
+#include "BehaviorTree.h"
 
 // ====== bitmaps
 // goose
@@ -22,6 +23,7 @@
 #include "../bitmaps/pets/goose/GooseFront1.h"
 #include "../bitmaps/pets/goose/GooseFront2.h"
 #include "../bitmaps/pets/goose/GooseFront3.h"
+#include "../bitmaps/pets/goose/GooseEat.h"
 
 namespace pet {
 
@@ -30,6 +32,8 @@ struct PetAnimationSet {
     const display::Bitmap* sideFrames[3];
     const display::Bitmap* upFrames[3];
     const display::Bitmap* downFrames[3];
+    const display::Bitmap* eatFrame[1];
+    const display::Bitmap* sitFrame[1];
 };
 
 inline std::string speechLines[] = {
@@ -52,7 +56,9 @@ inline size_t hungrySpeechLinesCount = sizeof hungrySpeechLines / sizeof hungryS
 
 class Pet {
 public:
-    uint8_t petHunger = 50;
+    Pet();
+
+    uint8_t petHunger = 30;
     uint8_t petFun = 50;
     uint8_t petSleep = 50;
     uint8_t petPoop = 50;
@@ -62,7 +68,9 @@ public:
         {&GOOSE_STILL1, &GOOSE_STILL2},
         {&GOOSE_WALK1, &GOOSE_WALK2, &GOOSE_WALK3},
         {&GOOSE_BACK1, &GOOSE_BACK2, &GOOSE_BACK3},
-        {&GOOSE_FRONT1, &GOOSE_FRONT2, &GOOSE_FRONT3}
+        {&GOOSE_FRONT1, &GOOSE_FRONT2, &GOOSE_FRONT3},
+        {&GOOSE_EAT},
+        {&GOOSE_FRONT2}
     };
 
     float hungerModifier = 1.00f; // how much hunger the pet loses every update
@@ -80,15 +88,21 @@ public:
 
     void setMoveTarget(int x, int y);
 
-    void setBehaviorRoot(const std::shared_ptr<behavior::Node>& behaviorRoot);
-    behavior::Status tickBehaviorTree();
+    // void setBehaviorRoot(const std::shared_ptr<behavior::Node>& behaviorRoot);
+    // behavior::Status tickBehaviorTree();
 
     void setSpeechText(const std::string& text);
     void clearSpeechText();
     const std::string& speechText() const;
 
+    bt::Status requestSpeech(std::string text);
+
     void drawPet();
+
+    void setupBehaviorTree();
 private:
+    void tickBehaviorTree();
+
     enum class MovementDirection : uint8_t {
         Still,
         Horizontal,
@@ -112,6 +126,7 @@ private:
     int destX_ = 50;
     int destY_ = 50;
 
+    unsigned long lastMove = 5000;
     bool movedThisFrame_ = false;
     int animFrame_ = 0;
     int animDirection_ = 1;
@@ -120,52 +135,85 @@ private:
     bool flipped_ = false;
 
     std::string speechText_;
-
-    std::shared_ptr<behavior::Node> behaviorRoot_;
-};
-
-class IdleMoveBehavior : public behavior::Node {
-public:
-    explicit IdleMoveBehavior(Pet& pet);
-    behavior::Status tick() override;
-
-private:
-    Pet& pet_;
-    unsigned long idleSinceMillis_ = 0;
-    bool idleTimerInitialized_ = false;
-};
-
-class SpeechBehavior : public behavior::Node {
-public:
-    explicit SpeechBehavior(Pet& pet);
-    behavior::Status tick() override;
-    void requestSpeech(const std::string& text);
-    bool isSpeaking() const;
-    void setNormalSpeechBlockedWhen(std::function<bool()> predicate);
-
-private:
-    Pet& pet_;
-    std::string speechText_;
-    std::string requestedSpeech_;
-    bool speechRequested_ = false;
-    int speechTimer_ = 0;
-    int speechCooldownFrames_ = 200;
     int speechRemainingFrames_ = 0;
-    std::function<bool()> normalSpeechBlockedWhen_;
-};
+    unsigned long lastSpeech = 5000;
+    bool isEating_ = false;
+    bool isSitting_ = false;
+    unsigned long lastItemBehavior = 5000; // last time an item-related behavior was triggered eg sitting on a couch
 
-class HungrySpeechBehavior : public behavior::Node {
-public:
-    HungrySpeechBehavior(Pet& pet,
-        const std::shared_ptr<SpeechBehavior>& speechBehavior);
-    behavior::Status tick() override;
-    bool succeededThisTick() const;
+    /*
+        |=================================|
+        |      behavior tree innit        |
+        |=================================|
+    */
 
-private:
-    Pet& pet_;
-    std::shared_ptr<SpeechBehavior> speechBehavior_;
-    unsigned long nextRequestMillis_ = 0;
-    bool succeededThisTick_ = false;
+    // IDLE MOVING
+    bt::Status checkIfMoving();
+    bt::Status checkIfMovedRecently();
+    bt::Status idleMoveBehavior();
+
+    bt::Sequence idleMoveSequence{
+        [this]() { return checkIfMoving(); },
+        [this]() { return checkIfMovedRecently(); },
+        [this]() { return idleMoveBehavior(); }
+    };
+
+    // IDLE SPEAKING
+    bt::Status checkIfSpeaking();
+    bt::Status checkIfSpokenRecently();
+    bt::Status idleSpeechBehavior();
+
+    bt::Sequence idleSpeechSequence{
+        [this]() { return checkIfSpeaking(); },
+        [this]() { return checkIfSpokenRecently(); },
+        [this]() { return idleSpeechBehavior(); }
+    };
+
+    // FOOD EATING
+    bt::Status isHungry();
+    bt::Status checkIfFoodIsPresent();
+    bt::Status moveToFood();
+    bt::Status eatFood();
+    bt::Status hungrySpeechBehavior();
+
+    bt::Sequence eatFoodSequence{
+        [this]() { return checkIfFoodIsPresent(); },
+        [this]() { return moveToFood(); },
+        [this]() { return eatFood(); }
+    };
+
+    bt::Sequence askForFood{
+        [this]() { return checkIfSpeaking(); },
+        [this]() { return checkIfSpokenRecently(); },
+        [this]() { return hungrySpeechBehavior(); }
+    };
+
+    bt::Selector fixHunger{
+        [this]() { return eatFoodSequence.tick(); },
+        [this]() { return askForFood.tick(); }
+    };
+
+    bt::Sequence manageHunger{
+        [this]() { return isHungry(); },
+        [this]() { return fixHunger.tick(); }
+    };
+
+    // generic item behavior methods
+    bt::Status lookForItem(int id);
+    bt::Status checkIfDoneItemBehaviorRecently(); // dear god what is that name
+    bt::Status goToItem(int id);
+    bt::Status sitOnItem(int id);
+
+    // sit on couch behavior
+    bt::Sequence sitOnCouch{
+        [this]() { return lookForItem(0); },
+        [this]() { return checkIfDoneItemBehaviorRecently(); },
+        [this]() { return goToItem(0); },
+        [this]() { return sitOnItem(0); },
+    };
+
+    std::vector<bt::Behavior> behaviors_;
+
 };
 
 }

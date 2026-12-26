@@ -20,8 +20,9 @@ void mainLoop() {
 
             dev::display.fillScreen(display::DARK_BROWN);
 
-            player::player.drawHouse();
+            player::player.drawBehindItems();
             pet::pet.drawPet();
+            player::player.drawInfrontItems();
 
             // ui
             dev::display.setTextColor(display::BLACK);

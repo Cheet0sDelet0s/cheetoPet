@@ -35,30 +35,40 @@ struct NavbarSet {
 };
 
 inline NavbarSet navMenus[] = {
-    {
+    {   // home
     0, {&PLAYER_ICON, "inventory + shop", 1},
         {&LOCATION_ICON, "go to plaza + games", 2},
         {&MISCELLANEOUS_ICON, "stats + settings", 3},
     },
-    {
+    {   // home -> player menu
     1, {&BACK_ARROW, "back to home", 0},
         {&BOX_ICON, "view your stuff", 12},
         {&SHOPPING_ICON, "buy items", 13},
     },
-    {
+    {   // inventory
     12, {&BACK_ARROW, "exit inventory", 1},
         {&PLACE_ICON, "place selected item", 122},
         {&MONEY_ICON, "sell selected item", 12},
     },
-    {
+    {   // shop
+    13, {&BACK_ARROW, "exit shop", 1},
+        {&MONEY_ICON, "buy selected item", 132},
+        {nullptr, "", 13},
+    },
+    {   // object placement
     122, {&LEFT_ARROW, "move object left", 122},
          {&TICK, "confirm placement", 122},
          {&RIGHT_ARROW, "move object right", 122},
     },
-    {
+    {   // sell confirm
     123, {&TICK, "confirm sell", 12},
          {nullptr, "", 123},
          {&CROSS, "cancel sell", 12},
+    },
+    {   // buy confirm
+    132, {&TICK, "confirm buy", 132},
+         {nullptr, "", 132},
+         {&CROSS, "cancel buy", 132},
     }
 };
 
@@ -68,6 +78,8 @@ public:
     void draw();
 
     void setMenu(int menu);
+
+    void drawHint(std::string* text, uint8_t color);
 
     int currentMenu;
 private:

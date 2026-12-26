@@ -1,16 +1,29 @@
 #include "Navbar.h"
 
-#include "../../bitmaps/ui/navbar/NavbarA.h"
-#include "../../bitmaps/ui/navbar/NavbarX.h"
-#include "../../bitmaps/ui/navbar/NavbarB.h"
+// #include "../../bitmaps/ui/navbar/NavbarA.h"
+// #include "../../bitmaps/ui/navbar/NavbarX.h"
+// #include "../../bitmaps/ui/navbar/NavbarB.h"
+#include "../../bitmaps/ui/navbar/NavbarButton.h"
 
 #include "../general/InventoryMenu.h"
+#include "../general/ShopMenu.h"
 
 #include <cstdint>
 
 namespace ui {
 
 InventoryMenu invMenu;
+ShopMenu shopMenu;
+
+void Navbar::drawHint(std::string* text, uint8_t color) {
+    // genuinely just kill me
+    dev::display.fillRoundRect(2, dev::display.height() - 77, dev::display.width() - 4, 33, 5, display::DARK_GREY);
+    dev::display.drawThickRoundRect(2, dev::display.height() - 77, dev::display.width() - 4, 33, 5, 3, display::BLACK);
+    dev::display.setCursor(7, dev::display.height() - 68);
+    dev::display.setTextSize(2);
+    dev::display.setTextColor(color);
+    dev::display.print(text->c_str());
+}
 
 void Navbar::update() {
     ay = 278;
@@ -56,9 +69,9 @@ void Navbar::update() {
 void Navbar::draw() {
     drawSpecialCases(); // draw special cases BEFORE navbar so stuff like hints draw over
 
-    uint8_t aCenter = 30;
-    uint8_t xCenter = 110;
-    uint8_t bCenter = 190;
+    uint8_t aCenter = 40;
+    uint8_t xCenter = 120;
+    uint8_t bCenter = 200;
 
     std::string* hint;
     uint8_t color;
@@ -80,29 +93,18 @@ void Navbar::draw() {
     }
 
     if (showHint) {
-        // genuinely just kill me
-        dev::display.fillRoundRect(2, dev::display.height() - 77, dev::display.width() - 4, 33, 5, display::DARK_GREY);
-        // dev::display.drawRoundRect(2, dev::display.height() - 77, dev::display.width() - 4, 33, 5, display::BLACK);
-        // dev::display.drawRoundRect(3, dev::display.height() - 76, dev::display.width() - 6, 31, 4, display::BLACK);
-        // dev::display.drawRoundRect(4, dev::display.height() - 75, dev::display.width() - 8, 29, 2, display::BLACK);
-        dev::display.drawThickRoundRect(2, dev::display.height() - 77, dev::display.width() - 4, 33, 5, 3, display::BLACK);
-        dev::display.setCursor(7, dev::display.height() - 68);
-        dev::display.setTextSize(2);
-        dev::display.setTextColor(color);
-        dev::display.print(hint->c_str());
-        // i feel like that one valve developer saying "hopefully they'll never let me write UI code again"
-        // except i HAVE to write the ui code. :sad:
+        drawHint(hint, color);
     }
 
     // draw the grey boxes that make up the navbar
-    dev::display.drawBitmap(2, ay, NAVBARA);
-    dev::display.drawBitmap(81, xy, NAVBARX);
-    dev::display.drawBitmap(161, by, NAVBARB);
+    dev::display.drawBitmap(2, ay, NAVBAR_BUTTON);
+    dev::display.drawBitmap(81, xy, NAVBAR_BUTTON);
+    dev::display.drawBitmap(161, by, NAVBAR_BUTTON);
 
     // dont draw the icons if they are nullptrs. for menus that have empty buttons n stuff
-    if (aButton.icon != nullptr) dev::display.drawBitmap(aCenter - (aButton.icon->width / 2), ay + 5, *aButton.icon, 3);
-    if (xButton.icon != nullptr) dev::display.drawBitmap(xCenter - (xButton.icon->width / 2), xy + 5, *xButton.icon, 3);
-    if (bButton.icon != nullptr) dev::display.drawBitmap(bCenter - (bButton.icon->width / 2), by + 5, *bButton.icon, 3);
+    if (aButton.icon != nullptr) dev::display.drawBitmap(aCenter - (aButton.icon->width), ay + 10, *aButton.icon, 2);
+    if (xButton.icon != nullptr) dev::display.drawBitmap(xCenter - (xButton.icon->width), xy + 10, *xButton.icon, 2);
+    if (bButton.icon != nullptr) dev::display.drawBitmap(bCenter - (bButton.icon->width), by + 10, *bButton.icon, 2);
 }
 
 void Navbar::updateSpecialCases(input::Button button, bool wasButtonPressed) {
@@ -110,6 +112,10 @@ void Navbar::updateSpecialCases(input::Button button, bool wasButtonPressed) {
         case 12:
         case 122:
             invMenu.update(button, wasButtonPressed);
+            break;
+        case 13:
+        case 132:
+            shopMenu.update(button, wasButtonPressed);
             break;
     }
 }
@@ -120,6 +126,10 @@ void Navbar::drawSpecialCases() {
         case 123: // AND when placing items
         case 122:
             invMenu.draw(height_);
+            break;
+        case 13:
+        case 132:
+            shopMenu.draw(height_);
             break;
     }
 }

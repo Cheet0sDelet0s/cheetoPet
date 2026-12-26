@@ -1,3 +1,8 @@
+/*
+    InventoryMenu.cpp
+    relies on the navbar to work
+*/
+
 #include "InventoryMenu.h"
 
 #include "../../bitmaps/ui/icons/AppleIcon.h"
@@ -6,8 +11,6 @@
 namespace ui {
 
 void InventoryMenu::update(input::Button b, bool wasBPressed) { // this function is an absolute mess. Too bad!
-    // dev::debug.print("navbar menu: ");
-    // dev::debug.println(navbar.currentMenu);
     int inventoryItems = player::player.inventory.size();
     // b = the face button that was pressed this frame. wasBPressed = whether there was a button pressed
     // this is to distinguish from pressing the input and holding it to get the hint
@@ -30,10 +33,17 @@ void InventoryMenu::update(input::Button b, bool wasBPressed) { // this function
             if (b == input::Button::A && wasBPressed) {
                 placingX_ = general::constrain(placingX_ - gridSize_, 0, dev::display.width());
             } else if (b == input::Button::X && wasBPressed && wasEditingLastFrame_) {
-                // place item
+                // ACTUALLY place item
                 player::player.houseItems.push_back(itemToPlace); // put the item in our lovely little array
                 navbar.setMenu(12); // go back to inventory
+
+                if (item::getItemFromID(itemToPlace.id).edible) {
+                    player::player.foodPresent = true;
+                }
+
                 player::player.inventory.erase(player::player.inventory.begin() + selectedItem_); // clear from inventory
+                placingX_ = dev::display.width() / 2 - 32; // should get the centre of the objects
+
             } else if (b == input::Button::B && wasBPressed) {
                 placingX_ = general::constrain(placingX_ + gridSize_, 0, dev::display.width());
             }
@@ -42,7 +52,23 @@ void InventoryMenu::update(input::Button b, bool wasBPressed) { // this function
             } else if (dev::buttons.wasPressed(input::Button::Down)) {
                 placingY_ = general::constrain(placingY_ + gridSize_, 65, dev::display.height());
             }
-            itemToPlace.drawItem(2);
+
+            if (item::getItemFromID(itemToPlace.id).edible) {
+                itemToPlace.drawItem(1);
+                // draw a bounding box type thing around the item we are placing
+                int w = item::getItemFromID(itemToPlace.id).bmp->width;
+                int h = item::getItemFromID(itemToPlace.id).bmp->height;
+                dev::display.drawRect(itemToPlace.x - 2, itemToPlace.y - 2, w + 4, h + 4, 19); // make it bloo
+            }
+            else {
+                itemToPlace.drawItem(2);
+                // draw a bounding box type thing around the item we are placing
+                int w = item::getItemFromID(itemToPlace.id).bmp->width * 2;
+                int h = item::getItemFromID(itemToPlace.id).bmp->height * 2;
+                dev::display.drawRect(itemToPlace.x - 4, itemToPlace.y - 4, w + 8, h + 8, 19); // make it bloo
+            }
+
+            // allow placing the item next frame
             wasEditingLastFrame_ = true;
         } else {
             wasEditingLastFrame_ = false;
@@ -69,7 +95,7 @@ void InventoryMenu::update(input::Button b, bool wasBPressed) { // this function
     }
 }
 
-void InventoryMenu::draw(int navbarHeight) { // kind of a shitty function. Too bad!
+void InventoryMenu::draw(int navbarHeight) { // this function also sucks. Too bad!
     // there are a lot of magic numbers in ts so comments are to make up for that
 
     if (navbar.currentMenu != 122) { // don't draw the window if we are trying to place an item
@@ -120,10 +146,28 @@ void InventoryMenu::draw(int navbarHeight) { // kind of a shitty function. Too b
             dev::display.setCursor(24, y); // 24 to give room for icon and border
             dev::display.print(found.name.c_str()); // print ElDisplayName (trademark)
             dev::display.drawFastHLine(5, y + 18, dev::display.width() - 10, display::BLACK);
-            y += 20; // move down by roughly how tall the font is (think its 7 (yeah cuz 5x7))
+            y += 20; // move down by roughly how tall the font is
         }
     }
-    
+    if (navbar.currentMenu == 123) {
+        std::string cost = std::to_string(round((item::getItemFromID(player::player.inventory[selectedItem_]).price) * 75) / 100);
+        
+        // format cost to two dp
+        size_t decimalPoint = cost.find('.');
+        if (decimalPoint == std::string::npos) {
+            cost += ".00";
+        } else {
+            size_t decimalPlaces = cost.size() - decimalPoint - 1;
+            if (decimalPlaces > 2) {
+                cost.erase(decimalPoint + 3);
+            } else if (decimalPlaces == 1) {
+                cost += '0';
+            }
+        }
+
+        cost = "sell for $" + cost + "?";
+        navbar.drawHint(&cost, display::WHITE);
+    }
 }
 
 }
