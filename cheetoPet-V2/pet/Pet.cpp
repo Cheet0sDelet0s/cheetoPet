@@ -315,6 +315,10 @@ void Pet::setupBehaviorTree() {
     // Add higher-priority behaviors before the idle fallbacks. A successful
     // or running non-parallel behavior stops the tick, preventing lower-
     // priority behaviors from overwriting its movement target.
+
+    // the bool at the end of the behavior marks whether it should run in parallel
+    // with the behavior below it.
+
     behaviors_.emplace_back(
         [this]() { return manageHunger.tick(); },
         false);
