@@ -24,12 +24,12 @@ bool InputSDL2::begin()
 
     InputSDL2::setKey(
         input::Button::Up,
-        SDL_SCANCODE_O
+        SDL_SCANCODE_UP
     );
 
     InputSDL2::setKey(
         input::Button::Down,
-        SDL_SCANCODE_L
+        SDL_SCANCODE_DOWN
     );
 
     InputSDL2::setKey(

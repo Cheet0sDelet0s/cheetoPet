@@ -10,11 +10,10 @@ void mainLoop() {
     uint32_t previousFrameMillis = dev::g.millis();
     ui::navbar.setMenu(0);
     while (dev::display.processEvents()) {
-        dev::buttons.update();
-
         uint32_t currentMillis = dev::g.millis();
         if (currentMillis - previousFrameMillis >= 16) {
             previousFrameMillis = currentMillis;
+            dev::buttons.update();
 
             pet::pet.updatePet();
 

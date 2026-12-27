@@ -312,15 +312,15 @@ void Pet::tickBehaviorTree() {
 
 void Pet::setupBehaviorTree() {
     behaviors_.clear();
-    // Idle behaviors are fallbacks and run in parallel. Add higher-priority
-    // behaviors before these entries; a successful or running behavior will
-    // stop the tick from reaching the idle fallbacks.
+    // Add higher-priority behaviors before the idle fallbacks. A successful
+    // or running non-parallel behavior stops the tick, preventing lower-
+    // priority behaviors from overwriting its movement target.
     behaviors_.emplace_back(
         [this]() { return manageHunger.tick(); },
-        true);
+        false);
     behaviors_.emplace_back(
         [this]() { return sitOnCouch.tick(); },
-        true);
+        false);
     behaviors_.emplace_back(
         [this]() { return idleMoveSequence.tick(); },
         true);
