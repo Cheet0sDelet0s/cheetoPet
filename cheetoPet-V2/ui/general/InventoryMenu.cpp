@@ -19,6 +19,12 @@ void InventoryMenu::update(input::Button b, bool wasBPressed) { // this function
             if (b == input::Button::A) { // confirm button
                 player::player.money += round((item::getItemFromID(player::player.inventory[selectedItem_]).price) * 75) / 100; // give money
                 player::player.inventory.erase(player::player.inventory.begin() + selectedItem_); // clear from inventory
+                if (selectedItem_ >= (int)player::player.inventory.size() && !player::player.inventory.empty()) {
+                    selectedItem_ = player::player.inventory.size() - 1;
+                } else if (player::player.inventory.empty()) {
+                    selectedItem_ = 0;
+                    scrollOffset_ = 0;
+                }
             }
             requestedSell_ = false; // clear the status
             wasEditingLastFrame_ = false;
@@ -96,57 +102,82 @@ void InventoryMenu::update(input::Button b, bool wasBPressed) { // this function
 }
 
 void InventoryMenu::draw(int navbarHeight) { // this function also sucks. Too bad!
-    // there are a lot of magic numbers in ts so comments are to make up for that
-
     if (navbar.currentMenu != 122) { // don't draw the window if we are trying to place an item
-        dev::display.fillRoundRect( // draw rounded rectangle for inventory popup
-            2, // x0 (give a little spacing)    --- this is ATROCIOUS. Too bad!
-            2, // y0 (also give spacing)
-            dev::display.width() - 4, // width (-4 for spacing)
-            dev::display.height() - navbarHeight - 2, // height (-2 for spacing)
-            5, // border radius, 5 is standard
-            display::DARK_GREY // dark grey cuz yes
-        );
+        const int panelX = 2;
+        const int panelY = 2;
+        const int panelWidth = dev::display.width() - 4;
+        const int panelHeight = dev::display.height() - navbarHeight - 2;
 
-        dev::display.drawThickRoundRect( // give it a lil outline boiiii
-            2, // not doing all the comments again lololol
-            2,
-            dev::display.width() - 4,
-            dev::display.height() - navbarHeight - 2,
-            5,
-            3, // however i will comment on this - this is the thickness of DayOutline
-            display::BLACK
-        );
+        dev::display.fillRoundRect(panelX, panelY, panelWidth, panelHeight, 5, display::CHARCOAL);
+        dev::display.drawThickRoundRect(panelX, panelY, panelWidth, panelHeight, 5, 2, display::BLACK);
 
-        dev::display.setTextColor(display::WHITE); // set our text specs
-
-        // yummy little title
-        dev::display.setTextSize(3);
-        dev::display.setCursor(7, 7);
-        dev::display.print("inventory"); 
-
+        // Header with a strong inventory title and item count.
+        dev::display.fillRect(panelX + 2, panelY + 2, panelWidth - 4, 38, display::OLIVE_GREEN);
+        dev::display.setTextColor(display::WHITE);
         dev::display.setTextSize(2);
-        int y = 40;
-        dev::display.drawFastHLine(5, y - 2, dev::display.width() - 10, display::BLACK);
-        // draw the little icon in front of the name saying whether its an object or food
-        for (uint8_t i = 0; i < player::player.inventory.size(); i++) {
-            int item = player::player.inventory[i];
+        dev::display.setCursor(8, 9);
+        dev::display.print("INVENTORY");
 
-            if ((selectedItem_) == i) {
-                dev::display.fillRect(5, y - 1, dev::display.width() - 10, 19, display::GREEN);
+        dev::display.setTextSize(1);
+        dev::display.setCursor(8, 28);
+        dev::display.print(player::player.inventory.size());
+        dev::display.print(" items");
+
+        dev::display.drawFastHLine(panelX + 6, 42, panelWidth - 12, display::SKY_BLUE);
+
+        const int listX = 7;
+        const int listY = 49;
+        const int listWidth = dev::display.width() - 14;
+        const int rowHeight = 24;
+        const int visibleRows = 7;
+        const int inventorySize = (int)player::player.inventory.size();
+
+        if (inventorySize == 0) {
+            dev::display.setTextSize(2);
+            dev::display.setTextColor(display::LIGHT_GREY);
+            dev::display.setCursor(37, 109);
+            dev::display.print("empty");
+        } else {
+            if (selectedItem_ < scrollOffset_) scrollOffset_ = selectedItem_;
+            if (selectedItem_ >= scrollOffset_ + visibleRows) {
+                scrollOffset_ = selectedItem_ - visibleRows + 1;
+            }
+            const int maxScroll = inventorySize > visibleRows ? inventorySize - visibleRows : 0;
+            if (scrollOffset_ > maxScroll) scrollOffset_ = maxScroll;
+            if (scrollOffset_ < 0) scrollOffset_ = 0;
+
+            for (int row = 0; row < visibleRows; row++) {
+                const int inventoryIndex = scrollOffset_ + row;
+                if (inventoryIndex >= inventorySize) break;
+
+                const int y = listY + row * rowHeight;
+                const bool selected = inventoryIndex == selectedItem_;
+
+                dev::display.drawRoundRect(listX, y, listWidth, rowHeight - 3, 3,
+                    selected ? display::SKY_BLUE : display::GREY);
+                if (selected) {
+                    dev::display.fillRect(listX + 2, y + 2, 4, rowHeight - 7, display::SKY_BLUE);
+                }
+
+                item::Item found = item::getItemFromID(player::player.inventory[inventoryIndex]);
+                dev::display.drawBitmap(listX + 8, y + 3, found.edible ? APPLE_ICON : SMALL_BOX_ICON);
+
+                dev::display.setTextSize(2);
+                dev::display.setTextColor(selected ? display::SKY_BLUE : display::WHITE);
+                dev::display.setCursor(listX + 27, y + 3);
+                dev::display.print(found.name.c_str());
             }
 
-            item::Item found = item::getItemFromID(item);
-            if (found.edible) {
-                dev::display.drawBitmap(6, y, APPLE_ICON);
-            } else {
-                dev::display.drawBitmap(6, y, SMALL_BOX_ICON);
+            if (inventorySize > visibleRows) {
+                dev::display.setTextSize(1);
+                dev::display.setTextColor(display::LIGHT_GREY);
+                dev::display.setCursor(dev::display.width() - 29, 235);
+                dev::display.print(scrollOffset_ + 1);
+                dev::display.print("-");
+                dev::display.print(scrollOffset_ + visibleRows);
+                dev::display.print("/");
+                dev::display.print(inventorySize);
             }
-
-            dev::display.setCursor(24, y); // 24 to give room for icon and border
-            dev::display.print(found.name.c_str()); // print ElDisplayName (trademark)
-            dev::display.drawFastHLine(5, y + 18, dev::display.width() - 10, display::BLACK);
-            y += 20; // move down by roughly how tall the font is
         }
     }
     if (navbar.currentMenu == 123) {

@@ -40,7 +40,9 @@ inline std::string speechLines[] = {
     "hello",
     "how are you",
     "hmm what to do",
-    "this is a really long piece of text; designed to test text wrapping, and the speech bubble in general. very interesting."
+    "to be or not to be",
+    "not sure what to say really",
+    "what is my purpose?"
 };
 
 inline std::string hungrySpeechLines[] = {

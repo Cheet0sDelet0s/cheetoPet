@@ -11,6 +11,7 @@ public:
     void draw(int navbarHeight);
 private:
     int selectedItem_ = 0;
+    int scrollOffset_ = 0;
     bool requestedSell_ = false;
     bool wasEditingLastFrame_ = false;
 

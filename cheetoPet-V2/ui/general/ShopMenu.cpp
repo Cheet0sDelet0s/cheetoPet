@@ -78,80 +78,89 @@ void ShopMenu::update(input::Button b, bool wasBPressed) {
 }
 
 void ShopMenu::draw(int navbarHeight) {
-    dev::display.fillRoundRect( // draw rounded rectangle for inventory popup
-        2, // x0 (give a little spacing)    --- this is ATROCIOUS. Too bad!
-        2, // y0 (also give spacing)
-        dev::display.width() - 4, // width (-4 for spacing)
-        dev::display.height() - navbarHeight - 2, // height (-2 for spacing)
-        5, // border radius, 5 is standard
-        display::DARK_GREY // dark grey cuz yes
-    );
+    const int panelX = 2;
+    const int panelY = 2;
+    const int panelWidth = dev::display.width() - 4;
+    const int panelHeight = dev::display.height() - navbarHeight - 2;
 
-    dev::display.drawThickRoundRect( // give it a lil outline boiiii
-        2, // not doing all the comments again lololol
-        2,
-        dev::display.width() - 4,
-        dev::display.height() - navbarHeight - 2,
-        5,
-        3, // however i will comment on this - this is the thickness of DayOutline
-        display::BLACK
-    );
+    dev::display.fillRoundRect(panelX, panelY, panelWidth, panelHeight, 5, display::CHARCOAL);
+    dev::display.drawThickRoundRect(panelX, panelY, panelWidth, panelHeight, 5, 2, display::BLACK);
 
-    dev::display.setTextColor(display::WHITE); // set our text specs
+    dev::display.fillRect(panelX + 2, panelY + 2, panelWidth - 4, 38, display::OLIVE_GREEN);
+    dev::display.setTextColor(display::WHITE);
+    dev::display.setTextSize(2);
+    dev::display.setCursor(8, 9);
+    dev::display.print("SHOP");
 
-    // yummy little title
-    dev::display.setTextSize(3);
-    dev::display.setCursor(7, 7);
-    dev::display.print("shop  $");
+    dev::display.setTextSize(1);
+    dev::display.setCursor(8, 28);
+    dev::display.print("$");
     dev::display.print(player::player.money);
 
-    dev::display.setTextSize(2);
-    int y = 40;
-    dev::display.drawFastHLine(5, y - 2, dev::display.width() - 10, display::BLACK);
-    int actualI = -1;
+    dev::display.drawFastHLine(panelX + 6, 42, panelWidth - 12, display::SKY_BLUE);
+
+    const int listX = 7;
+    const int listY = 49;
+    const int listWidth = dev::display.width() - 14;
+    const int rowHeight = 24;
+    const int visibleRows = 7;
+    const int shopSize = item::shopItems;
+
+    if (selectedItem_ < scrollOffset_) scrollOffset_ = selectedItem_;
+    if (selectedItem_ >= scrollOffset_ + visibleRows) {
+        scrollOffset_ = selectedItem_ - visibleRows + 1;
+    }
+    const int maxScroll = shopSize > visibleRows ? shopSize - visibleRows : 0;
+    if (scrollOffset_ > maxScroll) scrollOffset_ = maxScroll;
+    if (scrollOffset_ < 0) scrollOffset_ = 0;
 
     float itemPrice = 0;
+    int saleIndex = 0;
 
     for (uint8_t i = 0; i < item::itemCount; i++) {
-        // filter for items which are for sale
-        bool searchDone = false;
-        item::Item item = item::itemList[i];
-        while (!searchDone) {
-             if (item.forSale) {
-                searchDone = true;
-                actualI++;
-             } else {
-                i++;
-                if (i >= item::itemCount) return;
-                item = item::itemList[i];
-             }
+        item::Item shopItem = item::itemList[i];
+        if (!shopItem.forSale) continue;
+
+        if (saleIndex == selectedItem_) itemPrice = shopItem.price;
+
+        if (saleIndex >= scrollOffset_ && saleIndex < scrollOffset_ + visibleRows) {
+            const int y = listY + (saleIndex - scrollOffset_) * rowHeight;
+            const bool selected = saleIndex == selectedItem_;
+
+            dev::display.drawRoundRect(listX, y, listWidth, rowHeight - 3, 3,
+                selected ? display::SKY_BLUE : display::GREY);
+            if (selected) {
+                dev::display.fillRect(listX + 2, y + 2, 4, rowHeight - 7, display::SKY_BLUE);
+            }
+
+            dev::display.drawBitmap(listX + 8, y + 3, shopItem.edible ? APPLE_ICON : SMALL_BOX_ICON);
+
+            dev::display.setTextSize(2);
+            dev::display.setTextColor(selected ? display::SKY_BLUE : display::WHITE);
+            dev::display.setCursor(listX + 27, y + 3);
+            dev::display.print(shopItem.name.c_str());
+
+            dev::display.setTextSize(1);
+            dev::display.setTextColor(shopItem.price > player::player.money ? display::RED : display::LIGHT_GREY);
+            dev::display.setCursor(dev::display.width() - 48, y + 8);
+            dev::display.print("$");
+            dev::display.print(shopItem.price);
         }
 
-        if ((selectedItem_) == actualI) {
-            dev::display.fillRect(5, y - 1, dev::display.width() - 10, 19, display::GREEN);
-            itemPrice = item.price;
-        };
-
-        if (item.edible) {
-            dev::display.drawBitmap(6, y, APPLE_ICON);
-        } else {
-            dev::display.drawBitmap(6, y, SMALL_BOX_ICON);
-        }
-
-        dev::display.setTextColor(display::WHITE);
-        dev::display.setCursor(24, y); // 24 to give room for icon and border
-        dev::display.print(item.name.c_str()); // print ElDisplayName (trademark)
-        
-        // show the price in red if we don't have enough money to buy it
-        if (item.price > player::player.money) dev::display.setTextColor(display::RED);
-
-        dev::display.setCursor(170, y); // go to end to print price
-
-        dev::display.print("$"); // lol
-        dev::display.print(item.price); // print ElPrice (trademark x2)
-        dev::display.drawFastHLine(5, y + 18, dev::display.width() - 10, display::BLACK);
-        y += 20; // move down by roughly how tall the font is
+        saleIndex++;
     }
+
+    if (shopSize > visibleRows) {
+        dev::display.setTextSize(1);
+        dev::display.setTextColor(display::LIGHT_GREY);
+        dev::display.setCursor(dev::display.width() - 29, 235);
+        dev::display.print(scrollOffset_ + 1);
+        dev::display.print("-");
+        dev::display.print(scrollOffset_ + visibleRows);
+        dev::display.print("/");
+        dev::display.print(shopSize);
+    }
+
     if (navbar.currentMenu == 132) {
         std::string cost = std::to_string(itemPrice);
         

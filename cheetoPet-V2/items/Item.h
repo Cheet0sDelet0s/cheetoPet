@@ -7,6 +7,7 @@
 #include "../bitmaps/items/furniture/Mousehole.h"
 #include "../bitmaps/misc/debug/MissingTexture.h"
 #include "../bitmaps/items/food/Cheese.h"
+#include "../bitmaps/items/furniture/Cabinet.h"
 
 #include <string>
 
@@ -22,8 +23,9 @@ struct Item {
 };
 
 inline Item itemList[] = {
-    {0, "couch", &COUCH, 10.00, false, true},
-    {1, "cheese", &CHEESE, 1.99, true, true},
+    {0, "Couch", &COUCH, 20.00, false, true},
+    {1, "Cabinet", &CABINET, 15.00, false, true},
+    {2, "Cheese", &CHEESE, 1.99, true, true},
 
     {999, "MISSING", &MISSING_TEXTURE, 0.10, false, false},
 };

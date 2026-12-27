@@ -140,7 +140,7 @@ bt::Status Pet::checkIfFoodIsPresent() {
     return bt::FAILURE;
 }
 
-bt::Status Pet::moveToFood() {
+bt::Status Pet::moveToFood() { // this should use goToItem() instead. Too bad!
     bool found = false;
     int x = 0;
     int y = 0;

@@ -16,6 +16,7 @@ public:
 
 private:
     int selectedItem_ = 0;
+    int scrollOffset_ = 0;
     int actualIndex_ = 0;
     bool requestedBuy_ = false;
     bool canBuyLastFrame = false;
