@@ -48,6 +48,7 @@ void InventoryMenu::update(input::Button b, bool wasBPressed) { // this function
                 }
 
                 player::player.inventory.erase(player::player.inventory.begin() + selectedItem_); // clear from inventory
+                selectedItem_ = general::constrain(selectedItem_, 0, player::player.inventory.size() - 1); // stop le crash
                 placingX_ = dev::display.width() / 2 - 32; // should get the centre of the objects
 
             } else if (b == input::Button::B && wasBPressed) {

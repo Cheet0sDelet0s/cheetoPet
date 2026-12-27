@@ -175,6 +175,10 @@ void RockerUI::reset() {
         x_ = kHiddenX;
         shouldDraw_ = false;
     }
+    if (rockerText_.upText.empty() && rockerText_.clickText.empty() && rockerText_.downText.empty()) {
+        animationStage_ = AnimationStage::StayHidden;
+        shouldLoopThisFrame_ = false;
+    }
 }
 
 void RockerUI::setText(RockerText text) {
