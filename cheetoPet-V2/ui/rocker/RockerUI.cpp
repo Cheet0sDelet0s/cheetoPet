@@ -177,6 +177,8 @@ void RockerUI::reset() {
     }
     if (rockerText_.upText.empty() && rockerText_.clickText.empty() && rockerText_.downText.empty()) {
         animationStage_ = AnimationStage::StayHidden;
+        x_ = kHiddenX;
+        shouldDraw_ = false;
         shouldLoopThisFrame_ = false;
     }
 }

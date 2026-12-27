@@ -14,7 +14,7 @@ public:
 
     explicit DisplaySDL2(
         const char* title = "Display",
-        int scale = 3
+        int scale = 4
     );
 
     ~DisplaySDL2() override;
