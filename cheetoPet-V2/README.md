@@ -12,8 +12,16 @@ cd /path/to/cheetoPet/cheetoPet-V2
 ./build.sh
 ```
 
-The script compiles every `.cpp` file below the project except `disabled/`, then
-runs `cheetoPet-V2`. Use build-only validation without starting the program:
+The script uses Make to compile `.cpp` files in parallel and link
+`cheetoPet-V2`, then runs the executable. Incremental builds reuse unchanged
+object files. By default the script uses the available CPU count; set
+`BUILD_JOBS` to override it:
+
+```sh
+BUILD_JOBS=4 ./build.sh --check
+```
+
+Use build-only validation without starting the program:
 
 ```sh
 ./build.sh --check
@@ -23,6 +31,7 @@ Run `./build.sh --help` for options.
 
 ## Prerequisites
 
+- GNU Make
 - A C++20 compiler (the build script uses `g++`)
 - SDL2 development tools and libraries discoverable by `sdl2-config`
 - Python 3 and Pillow for the bitmap asset generator

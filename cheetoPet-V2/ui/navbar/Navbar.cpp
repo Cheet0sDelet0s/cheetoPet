@@ -3,6 +3,7 @@
 #include "../../bitmaps/ui/navbar/NavbarButton.h"
 
 #include "../general/InventoryMenu.h"
+#include "../general/ShopMenu.h"
 #include "../plaza/Plaza.h"
 
 #include <cstdint>
@@ -10,6 +11,7 @@
 namespace ui {
 
 InventoryMenu invMenu;
+ShopMenu shopMenu;
 Plaza plaza;
 RockerUI rockUI;
 
@@ -140,6 +142,10 @@ void Navbar::updateSpecialCases(
         case 122:
             invMenu.update(button, wasButtonPressed);
             break;
+        case 13:
+        case 132:
+            shopMenu.update(button, wasButtonPressed);
+            break;
         case 2: // plaza
             if (previousMenu == 2) {
                 plaza.update(button, wasButtonPressed);
@@ -154,6 +160,10 @@ void Navbar::drawSpecialCases() {
         case 123: // AND when placing items
         case 122: // case go brrr
             invMenu.draw(height_);
+            break;
+        case 13:
+        case 132:
+            shopMenu.draw(height_);
             break;
         case 2: // plaza
             plaza.draw();
@@ -223,6 +233,7 @@ void Navbar::advanceNavbarAnimation() {
 }
 
 void Navbar::setMenu(int menu) {
+    dev::debug.println(menu);
     bool failed = true;
     NavbarSet foundSet = navMenus[0];
     for (NavbarSet set : navMenus) {

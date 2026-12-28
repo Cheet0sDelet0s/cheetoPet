@@ -2,5 +2,6 @@
     "cmake.sourceDirectory": "/home/cheeto/Arduino/cheetoPet/cheetoPet-V2",
     "files.associations": {
         "*.h": "cpp"
-    }
+    },
+    "makefile.configureOnOpen": true
 }

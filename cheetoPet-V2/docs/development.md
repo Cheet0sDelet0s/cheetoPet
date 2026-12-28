@@ -8,9 +8,11 @@ Run from `cheetoPet-V2/`:
 ./build.sh
 ```
 
-The script compiles C++20 sources with `-Wall -Wextra -pedantic`, defines
-`PLATFORM_PC`, includes sources except `disabled/*`, and links SDL2. It then
-runs the executable.
+The script uses the Makefile to compile C++20 sources in parallel with
+`-Wall -Wextra -pedantic`, define `PLATFORM_PC`, exclude `disabled/*`, and
+link SDL2. It then runs the executable. Incremental builds reuse unchanged
+object files. The default job count is the available CPU count; override it
+with `BUILD_JOBS`, for example `BUILD_JOBS=4 ./build.sh --check`.
 
 For build-only validation:
 
@@ -20,15 +22,15 @@ For build-only validation:
 ./build.sh --build-only
 ```
 
-The script is shell-based rather than a manifest-generated build. `build.sh`
-should be updated if compile/link requirements change.
+`build.sh` is the project entry point and delegates compilation to `Makefile`.
+Update `Makefile` if compile/link requirements change.
 
 ## Dependencies
 
-On Debian/Ubuntu-like systems, typical packages include a C++ compiler, SDL2
-development packages, and Python/Pillow. Package names vary by distribution.
-Confirm `g++`, `sdl2-config`, and `python3` are available before diagnosing
-project code.
+On Debian/Ubuntu-like systems, typical packages include GNU Make, a C++ compiler,
+SDL2 development packages, and Python/Pillow. Package names vary by distribution.
+Confirm `make`, `g++`, `sdl2-config`, and `python3` are available before
+diagnosing project code.
 
 ## Working directory
 

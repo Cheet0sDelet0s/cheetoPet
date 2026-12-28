@@ -22,7 +22,7 @@ cd cheetoPet-V2
 ```
 
 Use `./build.sh --check` for a build-only validation that does not run the
-application. `g++`, SDL2 development tools (`sdl2-config`), and the
+application. GNU Make, `g++`, SDL2 development tools (`sdl2-config`), and the
 corresponding SDL2 libraries are required.
 
 Always report whether validation was run and its result. The PC build can open

@@ -40,7 +40,9 @@ them solely from call sites.
 - Navbar/menu: `ui/navbar/`, `ui/general/`; plaza/menu 2 is owned by
   `ui/plaza/` and uses the navbar rocker for vertical world scrolling. The
   plaza's left/right navbar buttons enter the nearest building with a linked
-  menu; decorative objects use no linked menu.
+  menu; decorative objects use no linked menu. Building entry first animates
+  the player from the normal screen center to the object's entry position,
+  offset by that object's entry offsets, then opens the linked menu.
 - Storage: `drivers/storage/` and [storage.md](storage.md)
 - Platform/backend: `drivers/Platform.h` and `drivers/*/<platform>/`
 - Graphics: [assets.md](assets.md)

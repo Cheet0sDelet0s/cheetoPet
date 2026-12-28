@@ -18,6 +18,8 @@ namespace {
 constexpr int kTileSize = 64;
 constexpr int kPlayerScale = 2;
 constexpr int kScrollSpeed = 2;
+constexpr int kObjScale = 2;
+constexpr int kEntrySpeed = 2;
 
 int positiveModulo(int value, int modulus) {
     int result = value % modulus;
@@ -27,6 +29,29 @@ int positiveModulo(int value, int modulus) {
 } // namespace
 
 void Plaza::update(input::Button button, bool wasButtonPressed) {
+    walkFrame_++;
+
+    if (enteringBuilding_) {
+        const int distanceX = entryTargetX_ - enteringPlayerX_;
+        const int distanceY = entryTargetY_ - enteringPlayerY_;
+        if (distanceX != 0) {
+            const int stepX = general::constrain(distanceX, -kEntrySpeed, kEntrySpeed);
+            enteringPlayerX_ += stepX;
+        }
+        if (distanceY != 0) {
+            const int stepY = general::constrain(distanceY, -kEntrySpeed, kEntrySpeed);
+            enteringPlayerY_ += stepY;
+        }
+
+        if (distanceX == 0 && distanceY == 0) {
+            enteringBuilding_ = false;
+            navbar.setMenu(entryLinkedMenu_);
+            entryLinkedMenu_ = -1;
+        }
+        if (walkFrame_ > 127) walkFrame_ = 0;
+        return;
+    }
+
     if (wasButtonPressed
         && (button == input::Button::A || button == input::Button::B)) {
         enterNearestBuilding(button);
@@ -34,7 +59,6 @@ void Plaza::update(input::Button button, bool wasButtonPressed) {
 
     const bool walkingUp = dev::buttons.isPressed(input::Button::Up);
     const bool walkingDown = dev::buttons.isPressed(input::Button::Down);
-    walkFrame_++;
     if (walkingUp != walkingDown) {
         scrollOffset_ += walkingUp ? kScrollSpeed : -kScrollSpeed;
         scrollOffset_ = general::constrain(scrollOffset_, 0, dev::display.height());
@@ -46,8 +70,9 @@ void Plaza::update(input::Button button, bool wasButtonPressed) {
 
 void Plaza::enterNearestBuilding(input::Button direction) {
     const int playerCenterX = dev::display.width() / 2;
+    const int playerCenterY = dev::display.height() / 2;
     int nearestIndex = -1;
-    int nearestDistance = dev::display.width() + 1;
+    int nearestDistance = -1;
 
     for (unsigned int i = 0; i < sizeof(plazaObjects) / sizeof(plazaObjects[0]); i++) {
         const PlazaObject& object = plazaObjects[i];
@@ -57,23 +82,45 @@ void Plaza::enterNearestBuilding(input::Button direction) {
             continue;
         }
 
-        const int objectCenterX = object.x + object.bitmap->width;
+        const int objectCenterX =
+            object.x + (object.bitmap->width * kObjScale) / 2;
         if ((direction == input::Button::A && objectCenterX >= playerCenterX)
             || (direction == input::Button::B && objectCenterX <= playerCenterX)) {
             continue;
         }
 
-        const int distance = direction == input::Button::A
-            ? playerCenterX - objectCenterX
-            : objectCenterX - playerCenterX;
-        if (distance >= 0 && distance < nearestDistance) {
+        const int objectCenterY =
+            object.y + scrollOffset_ + (object.bitmap->height * kObjScale) / 2;
+        const int distanceX = playerCenterX - objectCenterX;
+        const int distanceY = playerCenterY - objectCenterY;
+        const int distance = distanceX * distanceX + distanceY * distanceY;
+        if (nearestDistance < 0 || distance < nearestDistance) {
             nearestDistance = distance;
             nearestIndex = static_cast<int>(i);
         }
     }
 
     if (nearestIndex >= 0) {
-        navbar.setMenu(plazaObjects[nearestIndex].linkedMenu);
+        const PlazaObject& object = plazaObjects[nearestIndex];
+        const display::Bitmap* playerSprite = &PLAYER_FWALK1;
+        const int playerWidth = playerSprite->width * kPlayerScale;
+        const int playerHeight = playerSprite->height * kPlayerScale;
+        enteringPlayerX_ =
+            (dev::display.width() - playerWidth) / 2;
+        enteringPlayerY_ =
+            (dev::display.height() - playerHeight) / 2;
+
+        const int objectCenterX =
+            object.x + (object.bitmap->width * kObjScale) / 2;
+        const int objectCenterY =
+            object.y + scrollOffset_ + (object.bitmap->height * kObjScale) / 2;
+        entryTargetX_ =
+            objectCenterX + object.entryOffsetX - playerWidth / 2;
+        entryTargetY_ =
+            objectCenterY + object.entryOffsetY - playerHeight / 2;
+        entryLinkedMenu_ = object.linkedMenu;
+        enteringBuilding_ = true;
+        facingDown_ = entryTargetY_ >= enteringPlayerY_;
     }
 }
 
@@ -97,15 +144,24 @@ void Plaza::draw() {
         const int objectY = object.y + scrollOffset_;
         if (objectY + object.bitmap->height * 2 >= 0
             && objectY < dev::display.height()) {
-            dev::display.drawBitmap(object.x, objectY, *object.bitmap, 2);
+            dev::display.drawBitmap(object.x, objectY, *object.bitmap, kObjScale);
         }
     }
     const bool walkingUp = dev::buttons.isPressed(input::Button::Up);
     const bool walkingDown = dev::buttons.isPressed(input::Button::Down);
-    const bool walking = walkingUp != walkingDown;
+    const bool walking = enteringBuilding_
+        || walkingUp != walkingDown;
     const display::Bitmap* playerSprite = &PLAYER_BSTILL1;
     
-    if (walking) {
+    if (enteringBuilding_) {
+        if (facingDown_) {
+            if ((walkFrame_ / 8) % 2) playerSprite = &PLAYER_FWALK1;
+            else playerSprite = &PLAYER_FWALK2;
+        } else {
+            if ((walkFrame_ / 8) % 2) playerSprite = &PLAYER_BWALK1;
+            else playerSprite = &PLAYER_BWALK2;
+        }
+    } else if (walking) {
         if (walkingDown) {
             facingDown_ = true;
             if ((walkFrame_ / 8) % 2) playerSprite = &PLAYER_FWALK1;
@@ -125,10 +181,14 @@ void Plaza::draw() {
         }
     }
 
-    const int playerX =
+    int playerX =
         (dev::display.width() - playerSprite->width * kPlayerScale) / 2;
-    const int playerY =
+    int playerY =
         (dev::display.height() - playerSprite->height * kPlayerScale) / 2;
+    if (enteringBuilding_) {
+        playerX = enteringPlayerX_;
+        playerY = enteringPlayerY_;
+    }
     dev::display.drawBitmap(playerX, playerY, *playerSprite, kPlayerScale);
 }
 

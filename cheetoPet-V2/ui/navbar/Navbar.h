@@ -50,7 +50,7 @@ inline NavbarSet navMenus[] = {
     {   // home -> player menu
     1, {&BACK_ARROW, "back to home", 0},
         {&BOX_ICON, "view your stuff", 12},
-        {&SHOPPING_ICON, "go to plaza", 2},
+        {&SHOPPING_ICON, "go to shop", 13},
         {"pet", "", "home"}
     },
     {   // plaza
@@ -65,6 +65,12 @@ inline NavbarSet navMenus[] = {
         {&MONEY_ICON, "sell selected item", 12},
         {"up", "", "down"}
     },
+    {   // shop
+    13, {&BACK_ARROW, "exit shop", 1},
+        {&MONEY_ICON, "buy selected item", 132},
+        {nullptr, "", 12},
+        {"up", "", "down"}
+    }, 
     {   // object placement
     122, {&LEFT_ARROW, "move object left", 122},
          {&TICK, "confirm placement", 122},
@@ -75,6 +81,12 @@ inline NavbarSet navMenus[] = {
     123, {&TICK, "confirm sell", 12},
          {nullptr, "", 123},
          {&CROSS, "cancel sell", 12},
+         {"", "", ""}
+    },
+    {   // buy confirm
+    132, {&TICK, "confirm buy", 132},
+         {nullptr, "", 132},
+         {&CROSS, "cancel buy", 132},
          {"", "", ""}
     },
     {   // house

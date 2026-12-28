@@ -10,6 +10,8 @@ Usage: ./build.sh [--check|--build-only|-h|--help]
   --check       Build only; do not run the application.
   --build-only  Alias for --check.
   -h, --help    Show this help.
+
+Set BUILD_JOBS to override the number of parallel build jobs (default: CPU count).
 EOF
 }
 
@@ -35,10 +37,12 @@ if [ "$#" -gt 1 ]; then
   exit 2
 fi
 
-mapfile -t sources < <(find . -type f -name "*.cpp" -not -path "./disabled/*" | sort)
+jobs="${BUILD_JOBS:-}"
+if [ -z "$jobs" ]; then
+  jobs="$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || printf 1)"
+fi
 
-g++ -DPLATFORM_PC -std=c++20 -Wall -Wextra -pedantic \
-  "${sources[@]}" -o cheetoPet-V2 $(sdl2-config --cflags --libs)
+make -j "$jobs" cheetoPet-V2
 
 echo "build successful"
 

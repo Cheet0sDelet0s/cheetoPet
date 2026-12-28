@@ -2,7 +2,10 @@
 
 #include "../../drivers/display/Display.h"
 #include "../../drivers/input/Input.h"
+
+// buildings
 #include "../../bitmaps/misc/buildings/HouseRed.h"
+#include "../../bitmaps/misc/buildings/HouseBlue.h"
 
 namespace ui {
 
@@ -17,12 +20,14 @@ struct PlazaObject {
     const display::Bitmap* bitmap;
     PlazaObjectType type;
     int linkedMenu;
+    int entryOffsetX;
+    int entryOffsetY;
 };
 
 inline PlazaObject plazaObjects[] = {
-    {10, 0, &HOUSE_RED, PlazaObjectType::Building, 20},
-    {10, 160, &HOUSE_RED, PlazaObjectType::Building, 20},
-    {10, 320, &HOUSE_RED, PlazaObjectType::Building, 20}
+    {10, 0, &HOUSE_BLUE, PlazaObjectType::Building, 20, 0, 30},
+    {10, -100, &HOUSE_RED, PlazaObjectType::Building, 21, 20, 30},
+    {10, -200, &HOUSE_BLUE, PlazaObjectType::Building, 22, 0, 30}
 };
 
 class Plaza {
@@ -34,6 +39,12 @@ private:
     int scrollOffset_ = 0;
     unsigned int walkFrame_ = 0;
     bool facingDown_ = false;
+    bool enteringBuilding_ = false;
+    int enteringPlayerX_ = 0;
+    int enteringPlayerY_ = 0;
+    int entryTargetX_ = 0;
+    int entryTargetY_ = 0;
+    int entryLinkedMenu_ = -1;
 
     void enterNearestBuilding(input::Button direction);
 };
