@@ -244,15 +244,15 @@ bt::Status Pet::checkIfDoneItemBehaviorRecently() { // lord forgive me for this 
     return bt::FAILURE;
 }
 
-bt::Status Pet::goToItem(int id) {
+bt::Status Pet::goToItem(int id, int offsetX, int offsetY) {
     int x = 0;
     int y = 0;
     bool found = false;
     for (uint8_t i = 0; i < player::player.houseItems.size(); i++) {
         if (player::player.houseItems[i].id == id) {
             found = true;
-            x = player::player.houseItems[i].x + 8;
-            y = player::player.houseItems[i].y ;
+            x = player::player.houseItems[i].x + offsetX;
+            y = player::player.houseItems[i].y + offsetY;
         }
     }
 
@@ -265,14 +265,27 @@ bt::Status Pet::goToItem(int id) {
     return bt::RUNNING;
 }
 
-bt::Status Pet::sitOnItem(int id) {
+bt::Status Pet::sitOnItem(int id, bool sleep) {
     const unsigned long SIT_TIME = 5000;
-    static unsigned long sitStartTime = dev::g.millis();
-    static bool initedSit = false;
 
-    if (!initedSit) {
-        sitStartTime = dev::g.millis();
-        initedSit = true;
+    bool found = false;
+    for (uint8_t i = 0; i < player::player.houseItems.size(); i++) {
+        if (player::player.houseItems[i].id == id) {
+            found = true;
+            break;
+        }
+    }
+
+    if (!found) {
+        activeSitItemId_ = -1;
+        isSitting_ = false;
+        isSleeping_ = false;
+        return bt::FAILURE;
+    }
+
+    if (activeSitItemId_ == -1) {
+        activeSitItemId_ = id;
+        sitStartTime_ = dev::g.millis();
         for (uint8_t i = 0; i < player::player.houseItems.size(); i++) {
             if (player::player.houseItems[i].id == id) {
                 player::player.houseItems[i].ignoreLayers = true;
@@ -280,11 +293,13 @@ bt::Status Pet::sitOnItem(int id) {
         }
     }
     
-    isSitting_ = true;
+    if (sleep) isSleeping_ = true;
+    else isSitting_ = true;
 
-    if (dev::g.millis() - sitStartTime > SIT_TIME) {
-        isSitting_ = false;
-        initedSit = false;
+    if (dev::g.millis() - sitStartTime_ > SIT_TIME) {
+        if (sleep) isSleeping_ = false;
+        else isSitting_ = false;
+        activeSitItemId_ = -1;
         lastItemBehavior = dev::g.millis();
         for (uint8_t i = 0; i < player::player.houseItems.size(); i++) {
             if (player::player.houseItems[i].id == id) {
@@ -301,6 +316,46 @@ bt::Status Pet::sitOnItem(int id) {
     return bt::RUNNING;
 }
 
+bt::Status Pet::tickItemBehaviors() {
+    const int itemBehaviorCount = static_cast<int>(itemBehaviors_.size());
+    if (itemBehaviorCount == 0) {
+        return bt::FAILURE;
+    }
+
+    if (activeItemBehavior_ >= 0) {
+        const int activeBehavior = activeItemBehavior_;
+        bt::Status result = itemBehaviors_[activeBehavior]();
+
+        if (result == bt::RUNNING) {
+            return bt::RUNNING;
+        }
+
+        activeItemBehavior_ = -1;
+        itemBehaviorCursor_ = (activeBehavior + 1) % itemBehaviorCount;
+        if (result == bt::SUCCESS) {
+            return bt::SUCCESS;
+        }
+    }
+
+    for (int offset = 0; offset < itemBehaviorCount; offset++) {
+        const int behaviorIndex = (itemBehaviorCursor_ + offset) % itemBehaviorCount;
+        bt::Status result = itemBehaviors_[behaviorIndex]();
+
+        if (result == bt::RUNNING) {
+            activeItemBehavior_ = behaviorIndex;
+            itemBehaviorCursor_ = (behaviorIndex + 1) % itemBehaviorCount;
+            return bt::RUNNING;
+        }
+        if (result == bt::SUCCESS) {
+            itemBehaviorCursor_ = (behaviorIndex + 1) % itemBehaviorCount;
+            return bt::SUCCESS;
+        }
+    }
+
+    itemBehaviorCursor_ = (itemBehaviorCursor_ + 1) % itemBehaviorCount;
+    return bt::FAILURE;
+}
+
 void Pet::tickBehaviorTree() {
     for (bt::Behavior& behavior : behaviors_) {
         bt::Status result = behavior.run();
@@ -312,6 +367,9 @@ void Pet::tickBehaviorTree() {
 
 void Pet::setupBehaviorTree() {
     behaviors_.clear();
+    itemBehaviors_.clear();
+    itemBehaviors_.emplace_back([this]() { return sitOnCouch.tick(); });
+    itemBehaviors_.emplace_back([this]() { return sleepInBed.tick(); });
     // Add higher-priority behaviors before the idle fallbacks. A successful
     // or running non-parallel behavior stops the tick, preventing lower-
     // priority behaviors from overwriting its movement target.
@@ -323,7 +381,7 @@ void Pet::setupBehaviorTree() {
         [this]() { return manageHunger.tick(); },
         false);
     behaviors_.emplace_back(
-        [this]() { return sitOnCouch.tick(); },
+        [this]() { return tickItemBehaviors(); },
         false);
     behaviors_.emplace_back(
         [this]() { return idleMoveSequence.tick(); },
@@ -364,6 +422,9 @@ void Pet::drawPet()
                 frameCount = 1; 
             } else if (isSitting_) {
                 drawFrames = animations.sitFrame;
+                frameCount = 1;
+            } else if (isSleeping_) {
+                drawFrames = animations.sleepFrame;
                 frameCount = 1;
             } else {
                 drawFrames = animations.stillFrames;

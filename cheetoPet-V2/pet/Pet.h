@@ -1,7 +1,7 @@
 #pragma once
 
 #include <cstdint>
-// #include <functional>
+#include <functional>
 // #include <memory>
 #include <string>
 #include <vector>
@@ -24,6 +24,7 @@
 #include "../bitmaps/pets/goose/GooseFront2.h"
 #include "../bitmaps/pets/goose/GooseFront3.h"
 #include "../bitmaps/pets/goose/GooseEat.h"
+#include "../bitmaps/pets/goose/GooseSleep.h"
 
 namespace pet {
 
@@ -34,6 +35,7 @@ struct PetAnimationSet {
     const display::Bitmap* downFrames[3];
     const display::Bitmap* eatFrame[1];
     const display::Bitmap* sitFrame[1];
+    const display::Bitmap* sleepFrame[1];
 };
 
 inline std::string speechLines[] = {
@@ -72,7 +74,8 @@ public:
         {&GOOSE_BACK1, &GOOSE_BACK2, &GOOSE_BACK3},
         {&GOOSE_FRONT1, &GOOSE_FRONT2, &GOOSE_FRONT3},
         {&GOOSE_EAT},
-        {&GOOSE_FRONT2}
+        {&GOOSE_FRONT2},
+        {&GOOSE_SLEEP}
     };
 
     float hungerModifier = 1.00f; // how much hunger the pet loses every update
@@ -139,9 +142,17 @@ private:
     std::string speechText_;
     int speechRemainingFrames_ = 0;
     unsigned long lastSpeech = 5000;
+
     bool isEating_ = false;
     bool isSitting_ = false;
+    bool isSleeping_ = false;
+
     unsigned long lastItemBehavior = 5000; // last time an item-related behavior was triggered eg sitting on a couch
+    int activeItemBehavior_ = -1;
+    int itemBehaviorCursor_ = 0;
+    int activeSitItemId_ = -1;
+    unsigned long sitStartTime_ = 0;
+    std::vector<std::function<bt::Status()>> itemBehaviors_;
 
     /*
         |=================================|
@@ -203,15 +214,24 @@ private:
     // generic item behavior methods
     bt::Status lookForItem(int id);
     bt::Status checkIfDoneItemBehaviorRecently(); // dear god what is that name
-    bt::Status goToItem(int id);
-    bt::Status sitOnItem(int id);
+    bt::Status goToItem(int id, int offsetX, int offsetY);
+    bt::Status sitOnItem(int id, bool sleep);
+    bt::Status tickItemBehaviors();
 
     // sit on couch behavior
     bt::Sequence sitOnCouch{
         [this]() { return lookForItem(0); },
         [this]() { return checkIfDoneItemBehaviorRecently(); },
-        [this]() { return goToItem(0); },
-        [this]() { return sitOnItem(0); },
+        [this]() { return goToItem(0, 8, 0); },
+        [this]() { return sitOnItem(0, false); },
+    };
+
+    // sleep in bed behavior
+    bt::Sequence sleepInBed{
+        [this]() { return lookForItem(2); },
+        [this]() { return checkIfDoneItemBehaviorRecently(); },
+        [this]() { return goToItem(2, 12, 3); },
+        [this]() { return sitOnItem(2, true); }
     };
 
     std::vector<bt::Behavior> behaviors_;

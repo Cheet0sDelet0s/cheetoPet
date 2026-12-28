@@ -11,6 +11,7 @@
 namespace ui {
 
 void InventoryMenu::update(input::Button b, bool wasBPressed) { // this function is an absolute mess. Too bad!
+    if (gridHintTimer > 0) gridHintTimer--;
     int inventoryItems = player::player.inventory.size();
     // b = the face button that was pressed this frame. wasBPressed = whether there was a button pressed
     // this is to distinguish from pressing the input and holding it to get the hint
@@ -58,6 +59,10 @@ void InventoryMenu::update(input::Button b, bool wasBPressed) { // this function
                 placingY_ = general::constrain(placingY_ - gridSize_, 65, dev::display.height());
             } else if (dev::buttons.wasPressed(input::Button::Down)) {
                 placingY_ = general::constrain(placingY_ + gridSize_, 65, dev::display.height());
+            } else if (dev::buttons.wasReleased(input::Button::Select)) {
+                gridSize_ = gridSize_ / 2;
+                if (gridSize_ < 1) gridSize_ = 16;
+                gridHintTimer = 30;
             }
 
             if (item::getItemFromID(itemToPlace.id).edible) {
@@ -103,7 +108,12 @@ void InventoryMenu::update(input::Button b, bool wasBPressed) { // this function
 }
 
 void InventoryMenu::draw(int navbarHeight) { // this function also sucks. Too bad!
-    if (navbar.currentMenu != 122) { // don't draw the window if we are trying to place an item
+    if (navbar.currentMenu == 122) {
+        if (gridHintTimer > 0) {
+            std::string text = "grid size: " + std::to_string(gridSize_);
+            navbar.drawHint(&text, display::WHITE);
+        }
+    } else { // don't draw the window if we are trying to place an item
         const int panelX = 2;
         const int panelY = 2;
         const int panelWidth = dev::display.width() - 4;

@@ -19,6 +19,7 @@ private:
     int placingY_ = 65;
 
     int gridSize_ = 16;
+    int gridHintTimer = 0;
 };
 
 }

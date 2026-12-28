@@ -69,7 +69,7 @@ inline NavbarSet navMenus[] = {
     122, {&LEFT_ARROW, "move object left", 122},
          {&TICK, "confirm placement", 122},
          {&RIGHT_ARROW, "move object right", 122},
-         {"move up", "", "move down"}
+         {"move up", "grid size", "move down"}
     },
     {   // sell confirm
     123, {&TICK, "confirm sell", 12},
