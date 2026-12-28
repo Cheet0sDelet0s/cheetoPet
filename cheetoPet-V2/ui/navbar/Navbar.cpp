@@ -3,14 +3,14 @@
 #include "../../bitmaps/ui/navbar/NavbarButton.h"
 
 #include "../general/InventoryMenu.h"
-#include "../general/ShopMenu.h"
+#include "../plaza/Plaza.h"
 
 #include <cstdint>
 
 namespace ui {
 
 InventoryMenu invMenu;
-ShopMenu shopMenu;
+Plaza plaza;
 RockerUI rockUI;
 
 Navbar::Navbar() {
@@ -38,6 +38,7 @@ void Navbar::update() {
 
     input::Button pressedButton;
     bool wasButtonPressed = false;
+    const int previousMenu = currentMenu;
     lastRockText = navSet_.rockText;
 
     // this is ass
@@ -71,7 +72,7 @@ void Navbar::update() {
         bHoldTime_ = 0;
     }
 
-    updateSpecialCases(pressedButton, wasButtonPressed);
+    updateSpecialCases(pressedButton, wasButtonPressed, previousMenu);
 
     advanceNavbarAnimation();
 
@@ -129,15 +130,20 @@ void Navbar::draw() {
     rockUI.draw();
 }
 
-void Navbar::updateSpecialCases(input::Button button, bool wasButtonPressed) { // update extra menus eg inventory, shop
+void Navbar::updateSpecialCases(
+    input::Button button,
+    bool wasButtonPressed,
+    int previousMenu
+) { // update extra menus eg inventory, shop
     switch (currentMenu) {
         case 12:
         case 122:
             invMenu.update(button, wasButtonPressed);
             break;
-        case 13: // shop
-        case 132:
-            shopMenu.update(button, wasButtonPressed);
+        case 2: // plaza
+            if (previousMenu == 2) {
+                plaza.update(button, wasButtonPressed);
+            }
             break;
     }
 }
@@ -149,9 +155,8 @@ void Navbar::drawSpecialCases() {
         case 122: // case go brrr
             invMenu.draw(height_);
             break;
-        case 13: // shop
-        case 132:
-            shopMenu.draw(height_);
+        case 2: // plaza
+            plaza.draw();
             break;
     }
 }

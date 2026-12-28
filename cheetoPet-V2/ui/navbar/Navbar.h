@@ -50,19 +50,19 @@ inline NavbarSet navMenus[] = {
     {   // home -> player menu
     1, {&BACK_ARROW, "back to home", 0},
         {&BOX_ICON, "view your stuff", 12},
-        {&SHOPPING_ICON, "buy items", 13},
+        {&SHOPPING_ICON, "go to plaza", 2},
         {"pet", "", "home"}
+    },
+    {   // plaza
+    2, {&LEFT_ARROW, "enter left building", 2},
+        {&BACK_ARROW, "back to home", 0},
+        {&RIGHT_ARROW, "enter right building", 2},
+        {"walk up", "", "walk down"}
     },
     {   // inventory
     12, {&BACK_ARROW, "exit inventory", 1},
         {&PLACE_ICON, "place selected item", 122},
         {&MONEY_ICON, "sell selected item", 12},
-        {"up", "", "down"}
-    },
-    {   // shop
-    13, {&BACK_ARROW, "exit shop", 1},
-        {&MONEY_ICON, "buy selected item", 132},
-        {nullptr, "", 13},
         {"up", "", "down"}
     },
     {   // object placement
@@ -77,12 +77,12 @@ inline NavbarSet navMenus[] = {
          {&CROSS, "cancel sell", 12},
          {"", "", ""}
     },
-    {   // buy confirm
-    132, {&TICK, "confirm buy", 132},
-         {nullptr, "", 132},
-         {&CROSS, "cancel buy", 132},
+    {   // house
+    20, {&BACK_ARROW, "back to plaza", 2},
+         {nullptr, "", 20},
+         {nullptr, "", 20},
          {"", "", ""}
-    }
+    },
 };
 
 class Navbar {
@@ -107,7 +107,11 @@ private:
     NavbarSet navSet_;
     void useNavbarSet(NavbarSet set);
 
-    void updateSpecialCases(input::Button button, bool wasButtonPressed);
+    void updateSpecialCases(
+        input::Button button,
+        bool wasButtonPressed,
+        int previousMenu
+    );
     void drawSpecialCases();
     bool buttonsDiffer(const NavbarSet& first, const NavbarSet& second) const;
     void advanceNavbarAnimation();

@@ -37,7 +37,10 @@ them solely from call sites.
 - World frame/render order: `MainLoop.cpp`
 - Shared objects: `Instances.h/.cpp`
 - Pet state or behavior: `pet/Pet.h`, `pet/Pet.cpp`, `pet/BehaviorTree.*`
-- Navbar/menu: `ui/navbar/`, `ui/general/`
+- Navbar/menu: `ui/navbar/`, `ui/general/`; plaza/menu 2 is owned by
+  `ui/plaza/` and uses the navbar rocker for vertical world scrolling. The
+  plaza's left/right navbar buttons enter the nearest building with a linked
+  menu; decorative objects use no linked menu.
 - Storage: `drivers/storage/` and [storage.md](storage.md)
 - Platform/backend: `drivers/Platform.h` and `drivers/*/<platform>/`
 - Graphics: [assets.md](assets.md)

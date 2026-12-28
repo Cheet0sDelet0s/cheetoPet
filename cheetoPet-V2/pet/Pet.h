@@ -230,7 +230,7 @@ private:
     bt::Sequence sleepInBed{
         [this]() { return lookForItem(2); },
         [this]() { return checkIfDoneItemBehaviorRecently(); },
-        [this]() { return goToItem(2, 12, 3); },
+        [this]() { return goToItem(2, 12, 6); },
         [this]() { return sitOnItem(2, true); }
     };
 

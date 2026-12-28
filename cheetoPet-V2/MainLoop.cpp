@@ -19,9 +19,11 @@ void mainLoop() {
 
             dev::display.fillScreen(display::DARK_BROWN);
 
-            player::player.drawBehindItems();
-            pet::pet.drawPet();
-            player::player.drawInfrontItems();
+            if (ui::navbar.currentMenu != 2) { // if we are in the plaza
+                player::player.drawBehindItems(); // dont draw house or pet
+                pet::pet.drawPet();
+                player::player.drawInfrontItems();
+            }
 
             // ui
             dev::display.setTextColor(display::BLACK);

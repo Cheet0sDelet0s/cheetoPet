@@ -44,6 +44,8 @@ unresolved RTC names are intentional placeholders, not supported interfaces.
 - `ui/`: navbar/menu state and menu implementations
 - `items/`: item definitions and item placement behavior
 - `player/`: player state and persistence-facing concepts
+- `ui/plaza/`: the plaza world, including cobblestone tiling and player
+  movement/animation plus building/decorative scene objects
 - `drivers/`: display, input, time, battery, IMU, audio, storage, debug, and
   general platform services
 

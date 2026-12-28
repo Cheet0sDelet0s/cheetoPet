@@ -14,6 +14,16 @@ Generated headers and source assets may be intentionally dirty/untracked in a
 shared worktree. Do not regenerate or rewrite an entire asset tree unless the
 task requires it.
 
+The plaza's converted cobblestone and player sprite headers are under
+`bitmaps/misc/tiles/` and `bitmaps/misc/player/` respectively. Keep the source
+PNG assets under `sprites/tiles/` and `sprites/player/` synchronized with those
+generated headers when either is changed.
+
+Plaza scene bitmaps such as `bitmaps/misc/buildings/HouseRed.h` are drawn at
+2x scale. Building and decorative entries are configured in `ui/plaza/Plaza.h`;
+buildings may provide a navbar menu ID, while decorative entries use no linked
+menu.
+
 ## Generator
 
 Run the generator through Python:
