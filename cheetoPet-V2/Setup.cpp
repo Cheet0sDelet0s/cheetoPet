@@ -119,11 +119,11 @@ int main() {
         by = 200;
     }
 
-    for (int bright = 255; bright > -255; bright -= 4) {
+    for (int bright = 255; bright > -255; bright -= 12) {
         dev::display.setSoftBrightness(bright);
         dev::display.drawBitmap(0, by, button, 1);
         dev::display.present();
-        dev::g.delay(2);
+        // dev::g.delay(2);
     }
 
     dev::display.setSoftBrightness(-255);

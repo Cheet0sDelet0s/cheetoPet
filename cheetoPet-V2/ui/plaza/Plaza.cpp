@@ -1,7 +1,12 @@
 #include "Plaza.h"
 
 #include "../../Instances.h"
+
+// tiles
 #include "../../bitmaps/misc/tiles/Cobble.h"
+#include "../../bitmaps/misc/tiles/Pavement.h"
+
+// buildings
 #include "../../bitmaps/misc/player/PlayerFStill1.h"
 #include "../../bitmaps/misc/player/PlayerFStill2.h"
 #include "../../bitmaps/misc/player/PlayerFWalk1.h"
@@ -83,14 +88,14 @@ void Plaza::enterNearestBuilding(input::Button direction) {
         }
 
         const int objectCenterX =
-            object.x + (object.bitmap->width * kObjScale) / 2;
+            object.x + (object.bitmap->width * kObjScale) / 2 + object.entryOffsetX;
         if ((direction == input::Button::A && objectCenterX >= playerCenterX)
             || (direction == input::Button::B && objectCenterX <= playerCenterX)) {
             continue;
         }
 
         const int objectCenterY =
-            object.y + scrollOffset_ + (object.bitmap->height * kObjScale) / 2;
+            object.y + scrollOffset_ + (object.bitmap->height * kObjScale) / 2 + object.entryOffsetY;
         const int distanceX = playerCenterX - objectCenterX;
         const int distanceY = playerCenterY - objectCenterY;
         const int distance = distanceX * distanceX + distanceY * distanceY;

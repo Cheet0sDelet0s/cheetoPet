@@ -6,6 +6,7 @@
 // buildings
 #include "../../bitmaps/misc/buildings/HouseRed.h"
 #include "../../bitmaps/misc/buildings/HouseBlue.h"
+#include "../../bitmaps/misc/buildings/ShopBlue.h"
 
 namespace ui {
 
@@ -27,7 +28,8 @@ struct PlazaObject {
 inline PlazaObject plazaObjects[] = {
     {10, 0, &HOUSE_BLUE, PlazaObjectType::Building, 20, 0, 30},
     {10, -100, &HOUSE_RED, PlazaObjectType::Building, 21, 20, 30},
-    {10, -200, &HOUSE_BLUE, PlazaObjectType::Building, 22, 0, 30}
+    {140, -180, &HOUSE_BLUE, PlazaObjectType::Building, 22, 0, 30},
+    {-10, -200, &SHOP_BLUE, PlazaObjectType::Building, 23, 40, 30}
 };
 
 class Plaza {
