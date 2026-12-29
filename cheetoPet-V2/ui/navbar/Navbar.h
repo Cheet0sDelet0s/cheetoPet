@@ -55,7 +55,7 @@ inline NavbarSet navMenus[] = {
     },
     {   // plaza
     2, {&LEFT_ARROW, "enter left building", 2},
-        {&BACK_ARROW, "back to home", 0},
+        {nullptr, "", 2},
         {&RIGHT_ARROW, "enter right building", 2},
         {"walk up", "", "walk down"}
     },

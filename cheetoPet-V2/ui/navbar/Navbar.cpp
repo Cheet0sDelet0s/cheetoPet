@@ -167,10 +167,12 @@ void Navbar::drawSpecialCases() {
             break;
         case 20: // normal food shop
         case 202:
+            plaza.draw();
             shopMenu.draw(height_, item::FOOD);
             break;
         case 21: // normal food shop
         case 212:
+            plaza.draw();
             shopMenu.draw(height_, item::FURNITURE);
             break;
         case 2: // plaza

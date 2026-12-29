@@ -13,6 +13,11 @@
 #include "../../bitmaps/misc/tiles/Pavement.h"
 #include "../../bitmaps/misc/tiles/Grass.h"
 #include "../../bitmaps/misc/tiles/Grass2.h"
+#include "../../bitmaps/misc/tiles/Road.h"
+#include "../../bitmaps/misc/tiles/RoadLined.h"
+
+// deco
+#include "../../bitmaps/misc/decoration/Bush1.h"
 
 namespace ui {
 
@@ -40,7 +45,7 @@ struct PlazaTileMap {
     const uint8_t* rows;
 };
 
-inline constexpr uint8_t PAVEMENT_PATH_ROWS[] = {
+inline constexpr uint8_t PAVEMENTL_PATH_ROWS[] = {
     0b0001,
     0b0001,
     0b0001,
@@ -49,6 +54,18 @@ inline constexpr uint8_t PAVEMENT_PATH_ROWS[] = {
     0b0001,
     0b0001,
     0b0001,
+    0b1111
+};
+
+inline constexpr uint8_t PAVEMENTR_PATH_ROWS[] = {
+    0b1000,
+    0b1000,
+    0b1000,
+    0b1000,
+    0b1000,
+    0b1000,
+    0b1000,
+    0b1000,
     0b1111
 };
 
@@ -72,21 +89,51 @@ inline constexpr uint8_t GRASS2_REG_PLOT[] = {
     0b010101,
 };
 
-inline constexpr PlazaTileMap plazaTileMaps[] = {
-    {6, 2, &GRASS_8X8, 6, 7, GRASS_REG_PLOT},
-    {6, 2, &GRASS2_8X8, 6, 7, GRASS2_REG_PLOT},
-    {50, -12, &PAVEMENT, 4, 9, PAVEMENT_PATH_ROWS},
-    {50, -124, &PAVEMENT, 4, 9, PAVEMENT_PATH_ROWS},
-    {50, -246, &PAVEMENT, 4, 9, PAVEMENT_PATH_ROWS},
+inline constexpr uint8_t ROAD1[] = {
+    0b1,
+    0b0,
+    0b1,
+    0b0,
+    0b1,
+    0b0,
+    0b1,
+    0b0,
+    0b1
+};
 
+inline constexpr uint8_t ROAD2[] = {
+    0b0,
+    0b1,
+    0b0,
+    0b1,
+    0b0,
+    0b1,
+    0b0,
+    0b1,
+    0b0
+};
+
+inline constexpr PlazaTileMap plazaTileMaps[] = {
+    {10, 2, &GRASS_8X8, 6, 7, GRASS_REG_PLOT},
+    {10, 2, &GRASS2_8X8, 6, 7, GRASS2_REG_PLOT},
+    {54, -12, &PAVEMENT, 4, 9, PAVEMENTL_PATH_ROWS},
+    {54, -124, &PAVEMENT, 4, 9, PAVEMENTL_PATH_ROWS},
+    {54, -246, &PAVEMENT, 4, 9, PAVEMENTL_PATH_ROWS},
+    {128, -124, &PAVEMENT, 4, 9, PAVEMENTR_PATH_ROWS},
+    {128, -246, &PAVEMENT, 4, 9, PAVEMENTR_PATH_ROWS},
+    {112, -176, &ROAD_LINED, 1, 9, ROAD2},
+    {112, -176, &ROAD, 1, 9, ROAD1},
+    {112, -48, &ROAD_LINED, 1, 9, ROAD1},
+    {112, -48, &ROAD, 1, 9, ROAD2},
     
 };
 
 inline PlazaObject plazaObjects[] = { // for x and y positions, stick to even numbers
-    {10, 0, &HOUSE_BLUE, PlazaObjectType::Building, 20, 0, 40},
-    {10, -116, &HOUSE_RED, PlazaObjectType::Building, 21, 20, 40},
-    {-10, -234, &SHOP_BLUE, PlazaObjectType::Building, 21, 40, 40},
-    {130, -70, &FOOD_STALL, PlazaObjectType::Building, 20, 0, 50},
+    {80, -220, &BUSH1, PlazaObjectType::Decorative, 0, 0, 0},
+    {14, 0, &HOUSE_BLUE, PlazaObjectType::Building, 20, 0, 40},
+    {14, -234, &HOUSE_RED, PlazaObjectType::Building, 0, 20, 40},
+    {-28, -116, &SHOP_BLUE, PlazaObjectType::Building, 21, 40, 40},
+    {144, -110, &FOOD_STALL, PlazaObjectType::Building, 20, 0, 50},
 };
 
 class Plaza {
