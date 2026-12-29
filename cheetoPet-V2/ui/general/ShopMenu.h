@@ -10,11 +10,14 @@ public:
     ShopMenu() {
         item::countShopItems();
     }
-    void update(input::Button b, bool wasBPressed);
-    void draw(int navbarHeight);
+    void update(input::Button b, bool wasBPressed, item::ItemCategory shopCategory);
+    void draw(int navbarHeight, item::ItemCategory shopCategory);
 
 
 private:
+    item::ItemCategory previousShopType = item::DEBUG;
+    int baseMenu_ = 0;
+    int shopCategoryItems = 0; // how many items of the current shops' category are available
     int selectedItem_ = 0;
     int scrollOffset_ = 0;
     int actualIndex_ = 0;

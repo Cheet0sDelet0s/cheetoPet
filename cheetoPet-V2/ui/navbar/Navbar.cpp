@@ -142,9 +142,13 @@ void Navbar::updateSpecialCases(
         case 122:
             invMenu.update(button, wasButtonPressed);
             break;
-        case 13:
-        case 132:
-            shopMenu.update(button, wasButtonPressed);
+        case 20: // normal food shop
+        case 202:
+            shopMenu.update(button, wasButtonPressed, item::FOOD);
+            break;
+        case 21: // furniture shop
+        case 212:
+            shopMenu.update(button, wasButtonPressed, item::FURNITURE);
             break;
         case 2: // plaza
             if (previousMenu == 2) {
@@ -161,9 +165,13 @@ void Navbar::drawSpecialCases() {
         case 122: // case go brrr
             invMenu.draw(height_);
             break;
-        case 13:
-        case 132:
-            shopMenu.draw(height_);
+        case 20: // normal food shop
+        case 202:
+            shopMenu.draw(height_, item::FOOD);
+            break;
+        case 21: // normal food shop
+        case 212:
+            shopMenu.draw(height_, item::FURNITURE);
             break;
         case 2: // plaza
             plaza.draw();

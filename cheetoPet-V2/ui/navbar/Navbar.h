@@ -65,12 +65,6 @@ inline NavbarSet navMenus[] = {
         {&MONEY_ICON, "sell selected item", 12},
         {"up", "", "down"}
     },
-    {   // shop
-    13, {&BACK_ARROW, "exit shop", 1},
-        {&MONEY_ICON, "buy selected item", 132},
-        {nullptr, "", 12},
-        {"up", "", "down"}
-    }, 
     {   // object placement
     122, {&LEFT_ARROW, "move object left", 122},
          {&TICK, "confirm placement", 122},
@@ -83,18 +77,31 @@ inline NavbarSet navMenus[] = {
          {&CROSS, "cancel sell", 12},
          {"", "", ""}
     },
+
+    {   // -- normal food shop
+    20, {&BACK_ARROW, "exit shop", 2},
+        {&MONEY_ICON, "buy selected item", 202},
+        {nullptr, "", 20},
+        {"up", "", "down"}
+    }, 
     {   // buy confirm
-    132, {&TICK, "confirm buy", 132},
-         {nullptr, "", 132},
-         {&CROSS, "cancel buy", 132},
+    202, {&TICK, "confirm buy", 202},
+         {nullptr, "", 202},
+         {&CROSS, "cancel buy", 202},
          {"", "", ""}
     },
-    {   // house
-    20, {&BACK_ARROW, "back to plaza", 2},
-         {nullptr, "", 20},
-         {nullptr, "", 20},
+    {   // -- furniture shop
+    21, {&BACK_ARROW, "exit shop", 2},
+        {&MONEY_ICON, "buy selected item", 212},
+        {nullptr, "", 21},
+        {"up", "", "down"}
+    }, 
+    {   // buy confirm
+    212, {&TICK, "confirm buy", 212},
+         {nullptr, "", 212},
+         {&CROSS, "cancel buy", 212},
          {"", "", ""}
-    },
+    }
 };
 
 class Navbar {

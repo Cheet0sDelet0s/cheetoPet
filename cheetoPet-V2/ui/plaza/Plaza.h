@@ -7,7 +7,12 @@
 #include "../../bitmaps/misc/buildings/HouseRed.h"
 #include "../../bitmaps/misc/buildings/HouseBlue.h"
 #include "../../bitmaps/misc/buildings/ShopBlue.h"
+#include "../../bitmaps/misc/buildings/FoodStall.h"
+
+// tiles
 #include "../../bitmaps/misc/tiles/Pavement.h"
+#include "../../bitmaps/misc/tiles/Grass.h"
+#include "../../bitmaps/misc/tiles/Grass2.h"
 
 namespace ui {
 
@@ -47,16 +52,41 @@ inline constexpr uint8_t PAVEMENT_PATH_ROWS[] = {
     0b1111
 };
 
-inline constexpr PlazaTileMap plazaTileMaps[] = {
-    {50, -12, &PAVEMENT, 4, 9, PAVEMENT_PATH_ROWS},
-    {50, -124, &PAVEMENT, 4, 9, PAVEMENT_PATH_ROWS}
+inline constexpr uint8_t GRASS_REG_PLOT[] = {
+    0b101010,
+    0b010101,
+    0b101010,
+    0b010101,
+    0b101010,
+    0b010101,
+    0b101010,
 };
 
-inline PlazaObject plazaObjects[] = {
-    {10, 0, &HOUSE_BLUE, PlazaObjectType::Building, 20, 0, 30},
-    {10, -110, &HOUSE_RED, PlazaObjectType::Building, 21, 20, 30},
-    {140, -180, &HOUSE_BLUE, PlazaObjectType::Building, 22, 0, 30},
-    {-10, -200, &SHOP_BLUE, PlazaObjectType::Building, 23, 40, 30}
+inline constexpr uint8_t GRASS2_REG_PLOT[] = {
+    0b010101,
+    0b101010,
+    0b010101,
+    0b101010,
+    0b010101,
+    0b101010,
+    0b010101,
+};
+
+inline constexpr PlazaTileMap plazaTileMaps[] = {
+    {6, 2, &GRASS_8X8, 6, 7, GRASS_REG_PLOT},
+    {6, 2, &GRASS2_8X8, 6, 7, GRASS2_REG_PLOT},
+    {50, -12, &PAVEMENT, 4, 9, PAVEMENT_PATH_ROWS},
+    {50, -124, &PAVEMENT, 4, 9, PAVEMENT_PATH_ROWS},
+    {50, -246, &PAVEMENT, 4, 9, PAVEMENT_PATH_ROWS},
+
+    
+};
+
+inline PlazaObject plazaObjects[] = { // for x and y positions, stick to even numbers
+    {10, 0, &HOUSE_BLUE, PlazaObjectType::Building, 20, 0, 40},
+    {10, -116, &HOUSE_RED, PlazaObjectType::Building, 21, 20, 40},
+    {-10, -234, &SHOP_BLUE, PlazaObjectType::Building, 21, 40, 40},
+    {130, -70, &FOOD_STALL, PlazaObjectType::Building, 20, 0, 50},
 };
 
 class Plaza {

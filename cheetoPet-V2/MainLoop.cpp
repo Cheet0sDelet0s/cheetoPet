@@ -19,7 +19,11 @@ void mainLoop() {
 
             dev::display.fillScreen(display::DARK_BROWN);
 
-            if (ui::navbar.currentMenu != 2) { // if we are in the plaza
+            if (
+                !(ui::navbar.currentMenu == 2 // if we are in the plaza
+                || (ui::navbar.currentMenu >= 20 && ui::navbar.currentMenu <= 29)
+                || (ui::navbar.currentMenu >= 200 && ui::navbar.currentMenu <= 299)
+            )) { 
                 player::player.drawBehindItems(); // dont draw house or pet
                 pet::pet.drawPet();
                 player::player.drawInfrontItems();
