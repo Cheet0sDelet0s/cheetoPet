@@ -24,6 +24,7 @@ constexpr int kTileSize = 64;
 constexpr int kPlayerScale = 2;
 constexpr int kScrollSpeed = 2;
 constexpr int kObjScale = 2;
+constexpr int kPatternTileScale = 2;
 constexpr int kEntrySpeed = 2;
 
 int positiveModulo(int value, int modulus) {
@@ -138,6 +139,40 @@ void Plaza::draw() {
     for (int y = tileStartY; y < dev::display.height(); y += kTileSize) {
         for (int x = 0; x < dev::display.width(); x += kTileSize) {
             dev::display.drawBitmap(x, y, COBBLE, 2);
+        }
+    }
+
+    for (const PlazaTileMap& tileMap : plazaTileMaps) {
+        if (tileMap.bitmap == nullptr
+            || tileMap.rows == nullptr
+            || tileMap.width == 0
+            || tileMap.width > 8) {
+            continue;
+        }
+
+        const int tileWidth = (tileMap.bitmap->width - 1) * kPatternTileScale;
+        const int tileHeight = (tileMap.bitmap->height - 1) * kPatternTileScale;
+        for (int row = 0; row < tileMap.height; row++) {
+            const int tileY = tileMap.y + scrollOffset_ + row * tileHeight;
+            if (tileY + tileHeight <= 0 || tileY >= dev::display.height()) {
+                continue;
+            }
+
+            for (int column = 0; column < tileMap.width; column++) {
+                const uint8_t mask =
+                    static_cast<uint8_t>(1U << (tileMap.width - 1 - column));
+                if ((tileMap.rows[row] & mask) == 0) {
+                    continue;
+                }
+
+                const int tileX = tileMap.x + column * tileWidth;
+                dev::display.drawBitmap(
+                    tileX,
+                    tileY,
+                    *tileMap.bitmap,
+                    kPatternTileScale
+                );
+            }
         }
     }
 

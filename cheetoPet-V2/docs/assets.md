@@ -24,6 +24,14 @@ Plaza scene bitmaps such as `bitmaps/misc/buildings/HouseRed.h` are drawn at
 buildings may provide a navbar menu ID, while decorative entries use no linked
 menu.
 
+Additional plaza floor details are configured there as `PlazaTileMap` entries:
+each specifies the top-left world position, bitmap, grid width and height, and
+one byte per row. The low `width` bits describe occupied cells, with the most
+significant of those bits representing the leftmost cell; for example,
+`0b00100` places one tile in the middle of a five-column row. Patterns support
+up to eight columns and render their bitmap tiles at 2x over the cobblestone
+background. Empty bits leave the underlying floor visible.
+
 ## Generator
 
 Run the generator through Python:

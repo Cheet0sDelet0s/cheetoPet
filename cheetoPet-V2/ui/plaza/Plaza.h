@@ -7,6 +7,7 @@
 #include "../../bitmaps/misc/buildings/HouseRed.h"
 #include "../../bitmaps/misc/buildings/HouseBlue.h"
 #include "../../bitmaps/misc/buildings/ShopBlue.h"
+#include "../../bitmaps/misc/tiles/Pavement.h"
 
 namespace ui {
 
@@ -25,9 +26,35 @@ struct PlazaObject {
     int entryOffsetY;
 };
 
+struct PlazaTileMap {
+    int x;
+    int y;
+    const display::Bitmap* bitmap;
+    uint8_t width;
+    uint8_t height;
+    const uint8_t* rows;
+};
+
+inline constexpr uint8_t PAVEMENT_PATH_ROWS[] = {
+    0b0001,
+    0b0001,
+    0b0001,
+    0b0001,
+    0b0001,
+    0b0001,
+    0b0001,
+    0b0001,
+    0b1111
+};
+
+inline constexpr PlazaTileMap plazaTileMaps[] = {
+    {50, -12, &PAVEMENT, 4, 9, PAVEMENT_PATH_ROWS},
+    {50, -124, &PAVEMENT, 4, 9, PAVEMENT_PATH_ROWS}
+};
+
 inline PlazaObject plazaObjects[] = {
     {10, 0, &HOUSE_BLUE, PlazaObjectType::Building, 20, 0, 30},
-    {10, -100, &HOUSE_RED, PlazaObjectType::Building, 21, 20, 30},
+    {10, -110, &HOUSE_RED, PlazaObjectType::Building, 21, 20, 30},
     {140, -180, &HOUSE_BLUE, PlazaObjectType::Building, 22, 0, 30},
     {-10, -200, &SHOP_BLUE, PlazaObjectType::Building, 23, 40, 30}
 };
