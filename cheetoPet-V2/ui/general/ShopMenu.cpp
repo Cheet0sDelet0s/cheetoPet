@@ -10,33 +10,29 @@
 
 namespace ui {
 
+namespace {
+
+bool isShopItem(const item::Item& candidate, item::ItemCategory shopCategory) {
+    if (!candidate.forSale) return false;
+    if (shopCategory == item::FOOD) {
+        return candidate.category == item::MANUFACFOOD
+            || candidate.category == item::NATURALFOOD;
+    }
+    return candidate.category == shopCategory;
+}
+
+}
+
 void ShopMenu::findActualIndex() {
     actualIndex_ = -1;
-    for (uint8_t i = 0; i < item::itemCount; i++) {
-        // filter for items which are for sale AND are part of the current shop category
-        bool searchDone = false;
-        item::Item item = item::itemList[i];
-        while (!searchDone) {
-            bool itemIsValid = false;
-            if (previousShopType == item::FOOD) {
-                if (item.forSale && (item.category == item::MANUFACFOOD || item.category == item::NATURALFOOD)) itemIsValid = true;
-            } else {
-                if (item.forSale && item.category == previousShopType) itemIsValid = true;
-            }
-
-            if (itemIsValid) {
-                searchDone = true;
-                actualIndex_++;
-            } else {
-                i++;
-                if (i >= item::itemCount) return;
-                item = item::itemList[i];
-            }
-        }
-        if (actualIndex_ == selectedItem_) {
-            actualIndex_ = i;
+    int matchingItemIndex = 0;
+    for (size_t i = 0; i < item::itemCount; i++) {
+        if (!isShopItem(item::itemList[i], previousShopType)) continue;
+        if (matchingItemIndex == selectedItem_) {
+            actualIndex_ = static_cast<int>(i);
             return;
         }
+        matchingItemIndex++;
     }
 }
 
@@ -44,27 +40,26 @@ void ShopMenu::update(input::Button b, bool wasBPressed, item::ItemCategory shop
     if (previousShopType != shopCategory) {
         shopCategoryItems = 0;
         for (item::Item i : item::itemList) {
-            if (shopCategory == item::FOOD) {
-                if (i.forSale && (i.category == item::MANUFACFOOD || i.category == item::NATURALFOOD)) shopCategoryItems++;
-            } else {
-                if (i.forSale && i.category == shopCategory) shopCategoryItems++;
-            }
+            if (isShopItem(i, shopCategory)) shopCategoryItems++;
         }
         previousShopType = shopCategory;
+        selectedItem_ = 0;
+        scrollOffset_ = 0;
+        findActualIndex();
     }
 
     if (navbar.currentMenu >= 20 && navbar.currentMenu <= 29) {
         baseMenu_ = navbar.currentMenu;
         canBuyLastFrame = false;
         // check ElRocker (trademark) first
-        if (dev::buttons.wasPressed(input::Button::Up)) {
+        if (shopCategoryItems > 0 && dev::buttons.wasPressed(input::Button::Up)) {
             selectedItem_--;
             // wrap the selection around
             if (selectedItem_ < 0) {
                 selectedItem_ = shopCategoryItems - 1;
             }
             findActualIndex();
-        } else if (dev::buttons.wasPressed(input::Button::Down)) {
+        } else if (shopCategoryItems > 0 && dev::buttons.wasPressed(input::Button::Down)) {
             selectedItem_++;
             // wrap the selection around
             if (selectedItem_ >= shopCategoryItems) {
@@ -73,11 +68,17 @@ void ShopMenu::update(input::Button b, bool wasBPressed, item::ItemCategory shop
             findActualIndex();
         }
     } else if (ui::navbar.currentMenu >= 200 && ui::navbar.currentMenu <= 299 && wasBPressed) { // if we are on the confirm buy menu
+        if (actualIndex_ < 0 || actualIndex_ >= static_cast<int>(item::itemCount)) {
+            navbar.setMenu(baseMenu_);
+            canBuyLastFrame = false;
+            return;
+        }
         item::Item itemToBuy = item::itemList[actualIndex_];
         // if the user doesnt have enough money to buy the item, immediately cancel it  
         if (itemToBuy.price > player::player.money) {
             navbar.setMenu(baseMenu_);
             canBuyLastFrame = false;
+            return;
         }
 
         if (wasBPressed && canBuyLastFrame) { // if a button was pressed and we were able to buy last frame
@@ -138,11 +139,7 @@ void ShopMenu::draw(int navbarHeight, item::ItemCategory shopCategory) {
 
     for (uint8_t i = 0; i < item::itemCount; i++) {
         item::Item shopItem = item::itemList[i];
-        if (shopCategory == item::FOOD) {
-            if (!shopItem.forSale || !(shopItem.category == item::NATURALFOOD || shopItem.category == item::MANUFACFOOD)) continue;
-        } else {
-            if (!shopItem.forSale || shopItem.category != shopCategory) continue;
-        }
+        if (!isShopItem(shopItem, shopCategory)) continue;
 
         if (saleIndex == selectedItem_) itemPrice = shopItem.price;
 
