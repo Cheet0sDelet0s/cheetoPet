@@ -105,7 +105,7 @@ void ShopMenu::draw(int navbarHeight, item::ItemCategory shopCategory) {
     const int panelHeight = dev::display.height() - navbarHeight - 2;
 
     dev::display.fillRoundRect(panelX, panelY, panelWidth, panelHeight, 5, display::CHARCOAL);
-    dev::display.drawThickRoundRect(panelX, panelY, panelWidth, panelHeight, 5, 2, display::BLACK);
+    dev::display.drawThiccRoundRect(panelX, panelY, panelWidth, panelHeight, 5, 2, display::BLACK);
 
     dev::display.fillRect(panelX + 2, panelY + 2, panelWidth - 4, 38, display::OLIVE_GREEN);
     dev::display.setTextColor(display::WHITE);

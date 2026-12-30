@@ -227,11 +227,15 @@ private:
     };
 
     // sleep in bed behavior
+
+    bt::Status increaseSleep(int amt);
+
     bt::Sequence sleepInBed{
         [this]() { return lookForItem(2); },
         [this]() { return checkIfDoneItemBehaviorRecently(); },
         [this]() { return goToItem(2, 12, 6); },
-        [this]() { return sitOnItem(2, true); }
+        [this]() { return sitOnItem(2, true); },
+        [this]() { return increaseSleep(5); },
     };
 
     std::vector<bt::Behavior> behaviors_;

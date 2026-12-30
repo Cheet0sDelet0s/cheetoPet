@@ -198,7 +198,7 @@ public:
         uint8_t color
     );
 
-    void drawThickRoundRect(
+    void drawThiccRoundRect(
         int x,
         int y,
         int w,

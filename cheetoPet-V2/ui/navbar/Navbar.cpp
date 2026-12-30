@@ -5,6 +5,7 @@
 #include "../general/InventoryMenu.h"
 #include "../general/ShopMenu.h"
 #include "../general/EditMenu.h"
+#include "../pet/PetStatus.h"
 #include "../plaza/Plaza.h"
 
 #include <cstdint>
@@ -14,6 +15,7 @@ namespace ui {
 InventoryMenu invMenu;
 ShopMenu shopMenu;
 EditMenu editMenu;
+PetStatus petStatus;
 Plaza plaza;
 RockerUI rockUI;
 
@@ -26,7 +28,7 @@ Navbar::Navbar() {
 void Navbar::drawHint(std::string* text, uint8_t color) {
     // genuinely just kill me
     dev::display.fillRoundRect(2, dev::display.height() - 77, dev::display.width() - 4, 33, 5, display::DARK_GREY);
-    dev::display.drawThickRoundRect(2, dev::display.height() - 77, dev::display.width() - 4, 33, 5, 3, display::BLACK);
+    dev::display.drawThiccRoundRect(2, dev::display.height() - 77, dev::display.width() - 4, 33, 5, 3, display::BLACK);
     dev::display.setCursor(7, dev::display.height() - 68);
     dev::display.setTextSize(2);
     dev::display.setTextColor(color);
@@ -92,6 +94,8 @@ void Navbar::update() {
 }
 
 void Navbar::draw() {
+    petStatus.draw(); // lol draw first cuz why not
+
     drawSpecialCases(); // draw special cases BEFORE navbar so stuff like hints draw over
 
     uint8_t aCenter = 40;

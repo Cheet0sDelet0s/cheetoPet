@@ -1,1 +1,7 @@
-1. home floorboards - probably a tiled texture
+1. home floorboards - probably a tiled texture - DONE
+2. pet stats in top left
+3. more furniture
+4. more food
+5. particle system
+6. longer term pet health effects
+7. more plaza buildings for different things

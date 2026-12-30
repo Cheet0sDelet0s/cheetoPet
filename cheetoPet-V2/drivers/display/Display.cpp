@@ -546,7 +546,7 @@ void Display::drawRoundRect(
     }
 }
 
-void Display::drawThickRoundRect(
+void Display::drawThiccRoundRect(
     int x,
     int y,
     int w,

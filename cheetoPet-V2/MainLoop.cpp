@@ -30,14 +30,14 @@ void mainLoop() {
             }
 
             // ui
-            dev::display.setTextColor(display::BLACK);
-            dev::display.setTextSize(1);
-            dev::display.setCursor(5, 5);
-            dev::display.print("HUN: ");
-            dev::display.print(pet::pet.petHunger);
-            dev::display.setCursor(5, 12);
-            dev::display.print("$");
-            dev::display.print(player::player.money);
+            // dev::display.setTextColor(display::BLACK);
+            // dev::display.setTextSize(1);
+            // dev::display.setCursor(5, 5);
+            // dev::display.print("HUN: ");
+            // dev::display.print(pet::pet.petHunger);
+            // dev::display.setCursor(5, 12);
+            // dev::display.print("$");
+            // dev::display.print(player::player.money);
             
             ui::navbar.update();
             ui::navbar.draw();

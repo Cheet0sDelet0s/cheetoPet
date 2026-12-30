@@ -316,6 +316,11 @@ bt::Status Pet::sitOnItem(int id, bool sleep) {
     return bt::RUNNING;
 }
 
+bt::Status Pet::increaseSleep(int amt) {
+    petSleep += amt;
+    return bt::SUCCESS;
+}
+
 bt::Status Pet::tickItemBehaviors() {
     const int itemBehaviorCount = static_cast<int>(itemBehaviors_.size());
     if (itemBehaviorCount == 0) {
