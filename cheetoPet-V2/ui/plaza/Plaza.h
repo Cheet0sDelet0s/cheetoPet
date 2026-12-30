@@ -133,6 +133,7 @@ inline PlazaObject plazaObjects[] = { // for x and y positions, stick to even nu
     {80, -220, &BUSH1, PlazaObjectType::Decorative, 0, 0, 0},
     {12, 0, &HOUSE_BLUE, PlazaObjectType::Building, 20, 0, 40},
     {12, -234, &HOUSE_RED, PlazaObjectType::Building, 0, 20, 40},
+    {142, -234, &HOUSE_BLUE, PlazaObjectType::Building, 20, 0, 40},
     {-26, -116, &SHOP_BLUE, PlazaObjectType::Building, 21, 40, 40},
     {142, -110, &FOOD_STALL, PlazaObjectType::Building, 20, 0, 50},
 };
