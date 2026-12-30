@@ -123,8 +123,8 @@ void Navbar::draw() {
 
     // draw the grey boxes that make up the navbar
     dev::display.drawBitmap(2, ay, NAVBAR_BUTTON);
-    dev::display.drawBitmap(81, xy, NAVBAR_BUTTON);
-    dev::display.drawBitmap(161, by, NAVBAR_BUTTON);
+    dev::display.drawBitmap(82, xy, NAVBAR_BUTTON);
+    dev::display.drawBitmap(162, by, NAVBAR_BUTTON);
 
     // dont draw the icons if they are nullptrs. for menus that have empty buttons n stuff
     if (navSet_.a.icon != nullptr) dev::display.drawBitmap(aCenter - (navSet_.a.icon->width), ay + 10, *navSet_.a.icon, 2);
