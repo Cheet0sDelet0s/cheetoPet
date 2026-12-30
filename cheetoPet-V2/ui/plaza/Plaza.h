@@ -114,13 +114,14 @@ inline constexpr uint8_t ROAD2[] = {
 };
 
 inline constexpr PlazaTileMap plazaTileMaps[] = {
-    {10, 2, &GRASS_8X8, 6, 7, GRASS_REG_PLOT},
-    {10, 2, &GRASS2_8X8, 6, 7, GRASS2_REG_PLOT},
+    // {10, 2, &GRASS_8X8, 6, 7, GRASS_REG_PLOT},
+    // {10, 2, &GRASS2_8X8, 6, 7, GRASS2_REG_PLOT},
     {54, -12, &PAVEMENT, 4, 9, PAVEMENTL_PATH_ROWS},
     {54, -124, &PAVEMENT, 4, 9, PAVEMENTL_PATH_ROWS},
     {54, -246, &PAVEMENT, 4, 9, PAVEMENTL_PATH_ROWS},
     {128, -124, &PAVEMENT, 4, 9, PAVEMENTR_PATH_ROWS},
     {128, -246, &PAVEMENT, 4, 9, PAVEMENTR_PATH_ROWS},
+    {128, -12, &PAVEMENT, 4, 9, PAVEMENTR_PATH_ROWS},
     {112, -176, &ROAD_LINED, 1, 9, ROAD2},
     {112, -176, &ROAD, 1, 9, ROAD1},
     {112, -48, &ROAD_LINED, 1, 9, ROAD1},
@@ -130,10 +131,10 @@ inline constexpr PlazaTileMap plazaTileMaps[] = {
 
 inline PlazaObject plazaObjects[] = { // for x and y positions, stick to even numbers
     {80, -220, &BUSH1, PlazaObjectType::Decorative, 0, 0, 0},
-    {14, 0, &HOUSE_BLUE, PlazaObjectType::Building, 20, 0, 40},
-    {14, -234, &HOUSE_RED, PlazaObjectType::Building, 0, 20, 40},
-    {-28, -116, &SHOP_BLUE, PlazaObjectType::Building, 21, 40, 40},
-    {144, -110, &FOOD_STALL, PlazaObjectType::Building, 20, 0, 50},
+    {12, 0, &HOUSE_BLUE, PlazaObjectType::Building, 20, 0, 40},
+    {12, -234, &HOUSE_RED, PlazaObjectType::Building, 0, 20, 40},
+    {-26, -116, &SHOP_BLUE, PlazaObjectType::Building, 21, 40, 40},
+    {142, -110, &FOOD_STALL, PlazaObjectType::Building, 20, 0, 50},
 };
 
 class Plaza {

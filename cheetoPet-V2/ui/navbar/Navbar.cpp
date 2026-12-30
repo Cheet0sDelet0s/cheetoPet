@@ -4,6 +4,7 @@
 
 #include "../general/InventoryMenu.h"
 #include "../general/ShopMenu.h"
+#include "../general/EditMenu.h"
 #include "../plaza/Plaza.h"
 
 #include <cstdint>
@@ -12,6 +13,7 @@ namespace ui {
 
 InventoryMenu invMenu;
 ShopMenu shopMenu;
+EditMenu editMenu;
 Plaza plaza;
 RockerUI rockUI;
 
@@ -138,9 +140,12 @@ void Navbar::updateSpecialCases(
     int previousMenu
 ) { // update extra menus eg inventory, shop
     switch (currentMenu) {
-        case 12:
-        case 122:
+        case 12: // inventory
+        case 122: // inventory placement
             invMenu.update(button, wasButtonPressed);
+            break;
+        case 13: // edit menu
+            editMenu.update(button, wasButtonPressed);
             break;
         case 20: // normal food shop
         case 202:
@@ -164,6 +169,9 @@ void Navbar::drawSpecialCases() {
         case 123: // AND when placing items
         case 122: // case go brrr
             invMenu.draw(height_);
+            break;
+        case 13: // edit menu
+            editMenu.draw();
             break;
         case 20: // normal food shop
         case 202:

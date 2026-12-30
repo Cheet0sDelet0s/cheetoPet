@@ -19,6 +19,7 @@
 #include "../../bitmaps/ui/icons/MoneyIcon.h"
 #include "../../bitmaps/ui/icons/LeftArrow.h"
 #include "../../bitmaps/ui/icons/RightArrow.h"
+#include "../../bitmaps/ui/icons/Pencil.h"
 
 #include <string>
 
@@ -50,7 +51,7 @@ inline NavbarSet navMenus[] = {
     {   // home -> player menu
     1, {&BACK_ARROW, "back to home", 0},
         {&BOX_ICON, "view your stuff", 12},
-        {&SHOPPING_ICON, "go to shop", 13},
+        {&PENCIL_ICON, "pick up items", 13},
         {"pet", "", "home"}
     },
     {   // plaza
@@ -64,6 +65,12 @@ inline NavbarSet navMenus[] = {
         {&PLACE_ICON, "place selected item", 122},
         {&MONEY_ICON, "sell selected item", 12},
         {"up", "", "down"}
+    },
+    {
+    13, {&BACK_ARROW, "stop editing", 1},
+        {&TICK, "pick up selected item", 13},
+        {nullptr, "", 13},
+        {"previous item", "", "next item"}
     },
     {   // object placement
     122, {&LEFT_ARROW, "move object left", 122},

@@ -104,6 +104,11 @@ void InventoryMenu::update(input::Button b, bool wasBPressed) { // this function
                 }
             }
         }
+    } else { // if there are 0 items in inventory
+        if (ui::navbar.currentMenu == 122) { // if we tryna place an item that doesnt exist
+            ui::navbar.setMenu(12); // go back to inventory, because its quite hard to place
+                                    // items that, as before mentioned, don't exist.
+        }
     }
 }
 
