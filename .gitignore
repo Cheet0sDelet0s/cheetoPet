@@ -1,3 +1,4 @@
 *.html
 /.vscode
 /cheetoPet-V2/build/
+pcb/.history
