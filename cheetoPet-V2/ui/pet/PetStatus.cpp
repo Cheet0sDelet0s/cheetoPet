@@ -9,8 +9,8 @@ namespace ui {
 void PetStatus::draw() {
     const int originX = 2;
     const int originY = 2;
-    const int width = 35;
-    const int height = 40;
+    const int width = 30;
+    const int height = 37;
     const int radius = 4;
      
     // draw box

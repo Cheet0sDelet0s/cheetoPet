@@ -16,10 +16,10 @@ void Player::drawBehindItems() {
 
     // FLOOR TILES
     for (int x = -3; x < dev::display.width(); x += 32) {
-        int yJumpCount = 0;
-        for (int y = 72; y < dev::display.height(); y += floorDeformations[yJumpCount]) {
+        // int yJumpCount = 0;
+        for (int y = 72; y < dev::display.height(); y += 32) {
             dev::display.drawBitmap(x, y, PLANKS_32X32);
-            yJumpCount++;
+            // yJumpCount++;
         }
     }
 

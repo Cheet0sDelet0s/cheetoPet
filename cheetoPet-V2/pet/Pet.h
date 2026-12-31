@@ -226,6 +226,14 @@ private:
         [this]() { return sitOnItem(0, false); },
     };
 
+    // sit on chair behavior
+    bt::Sequence sitOnChair{
+        [this]() { return lookForItem(5); },
+        [this]() { return checkIfDoneItemBehaviorRecently(); },
+        [this]() { return goToItem(5, -2, -4); },
+        [this]() { return sitOnItem(5, false); },
+    };
+
     // sleep in bed behavior
 
     bt::Status increaseSleep(int amt);

@@ -132,7 +132,8 @@ void Pet::getPosition(int& x, int& y) const {
 // EATING
 bt::Status Pet::isHungry() {
     if (petHunger <= 30) return bt::SUCCESS;
-    return bt::FAILURE;
+    else if ((petHunger <= 100 && checkIfFoodIsPresent() == bt::SUCCESS)) return bt::SUCCESS;
+    else return bt::FAILURE;
 }
 
 bt::Status Pet::checkIfFoodIsPresent() {
@@ -175,6 +176,14 @@ bt::Status Pet::eatFood() {
             if (item::getItemFromID(item.id).edible) {
                 player::player.houseItems.erase(player::player.houseItems.begin() + i);
                 petHunger += 30;
+
+                bool found = false;
+                for (item::PlacedItem item : player::player.houseItems) {
+                    if (item::getItemFromID(item.id).edible) {
+                        found = true;
+                    }
+                }
+                if (!found) player::player.foodPresent = false;
             }
         }
         return bt::SUCCESS;
@@ -375,6 +384,7 @@ void Pet::setupBehaviorTree() {
     itemBehaviors_.clear();
     itemBehaviors_.emplace_back([this]() { return sitOnCouch.tick(); });
     itemBehaviors_.emplace_back([this]() { return sleepInBed.tick(); });
+    itemBehaviors_.emplace_back([this]() { return sitOnChair.tick(); });
     // Add higher-priority behaviors before the idle fallbacks. A successful
     // or running non-parallel behavior stops the tick, preventing lower-
     // priority behaviors from overwriting its movement target.

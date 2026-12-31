@@ -10,6 +10,8 @@
 #include "../bitmaps/items/food/Banana.h"
 #include "../bitmaps/items/furniture/Cabinet.h"
 #include "../bitmaps/items/furniture/Bed.h"
+#include "../bitmaps/items/furniture/Chair.h"
+#include "../bitmaps/items/furniture/CoffeeTable.h"
 
 #include <string>
 
@@ -39,6 +41,8 @@ inline Item itemList[] = {
     {2, "Bed", &BED, 30.00, false, true, FURNITURE},
     {3, "Cheese", &CHEESE, 2.99, true, true, MANUFACFOOD},
     {4, "Banana", &BANANA, 1.99, true, true, NATURALFOOD},
+    {5, "Chair", &CHAIR, 12.99, false, true, FURNITURE},
+    {6, "Coffee Table", &COFFEE_TABLE, 8.99, false, true, FURNITURE},
 
     {999, "MISSING", &MISSING_TEXTURE, 0.10, false, false, DEBUG},
 };

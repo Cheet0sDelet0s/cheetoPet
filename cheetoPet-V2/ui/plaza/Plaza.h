@@ -144,7 +144,7 @@ public:
     void draw();
 
 private:
-    int scrollOffset_ = 0;
+    int scrollOffset_ = 300;
     unsigned int walkFrame_ = 0;
     bool facingDown_ = false;
     bool enteringBuilding_ = false;
