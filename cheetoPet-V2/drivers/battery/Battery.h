@@ -22,10 +22,14 @@ public:
 
     virtual float getVoltage() = 0;
     virtual float getPercentage() = 0;
+    virtual float getActualPercentage() = 0;
     
     virtual int getMinutesTillEmpty() = 0;
+
+    void triggerKillBat();
 protected:
     float getBatteryPercentage(float measuredVoltage);
+    bool killBat = false;
 };
 
 } // namespace battery

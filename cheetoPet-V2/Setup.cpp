@@ -41,17 +41,31 @@ int main() {
 
     dev::display.print("1");
     dev::display.present();
-
-    if (!dev::clock.begin()) {
-        dev::debug.println("failed to initialise clock");
+    
+    if (!dev::bat.begin()) {
+        dev::debug.println("failed to initialise battery");
         return 1;
+    }
+
+    if (dev::bat.getActualPercentage() < 5.01f && !dev::bat.getChargingState()) { // immediately deep sleep 
+        // save game here
+        dev::display.fillScreen(display::BLACK);
+        dev::display.setTextSize(2);
+        dev::display.setTextColor(display::WHITE);
+        dev::display.drawCenteredText("low battery!", 50);
+        dev::display.present();
+        dev::g.delay(2000);
+        dev::display.fillScreen(display::BLACK);
+        dev::display.present();
+        dev::g.deepSleep();
+        // program will never continue from here (unless running on pc lol)
     }
 
     dev::display.print("2");
     dev::display.present();
 
-    if (!dev::bat.begin()) {
-        dev::debug.println("failed to initialise battery");
+    if (!dev::clock.begin()) {
+        dev::debug.println("failed to initialise clock");
         return 1;
     }
 

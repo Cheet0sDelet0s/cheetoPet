@@ -15,6 +15,8 @@ namespace dev {
 
     platform::Storage cartridgeStorage =
         platform::createCartridgeStorage();
+
+    Supervisor supervisor;
 }
 
 namespace pet {

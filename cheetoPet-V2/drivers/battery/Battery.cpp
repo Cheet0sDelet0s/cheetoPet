@@ -41,4 +41,8 @@ float Battery::getBatteryPercentage(float measuredVoltage) {
     return 0.0f; // Fallback safety
 }
 
+void Battery::triggerKillBat() {
+    killBat = true;
+}
+
 } // namespace battery

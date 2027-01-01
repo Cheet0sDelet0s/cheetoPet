@@ -14,6 +14,7 @@ public:
 
     float getVoltage() override;
     float getPercentage() override;
+    float getActualPercentage() override;
 
     int getMinutesTillEmpty() override;
 };

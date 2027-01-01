@@ -4,6 +4,7 @@
 #include "pet/Pet.h"
 #include "ui/navbar/Navbar.h"
 #include "player/Player.h"
+#include "supervisor/Supervisor.h"
 
 namespace dev { // devices
     extern platform::RTC clock;
@@ -16,6 +17,9 @@ namespace dev { // devices
     extern platform::Debug debug;
     extern platform::Storage internalStorage;
     extern platform::Storage cartridgeStorage;
+    
+    class Supervisor;
+    extern Supervisor supervisor;
 }
 
 namespace pet {

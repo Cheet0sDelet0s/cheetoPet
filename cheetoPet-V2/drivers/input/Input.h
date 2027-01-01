@@ -13,6 +13,7 @@ enum class Button : uint8_t
     Down,
     Select,
     Power,
+    KillBat,
 
     Count
 };

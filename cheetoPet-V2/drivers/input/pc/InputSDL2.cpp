@@ -57,6 +57,11 @@ bool InputSDL2::begin()
         SDL_SCANCODE_P
     );
 
+    InputSDL2::setKey(
+        input::Button::KillBat,
+        SDL_SCANCODE_L
+    );
+
     return true;
 }
 
